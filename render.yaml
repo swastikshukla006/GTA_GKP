@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: gta-gorakhpur-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --omit=dev --ignore-scripts
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_DB
+        value: gta_gorakhpur
+      - key: MONGODB_URI
+        sync: false
+      - key: REGISTRATION_INVITE
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
