@@ -14,13 +14,13 @@ async function database(){
  if(!uri)throw Object.assign(new Error('Online database not configured'),{status:503});
  if(db)return db;
  if(!initPromise)initPromise=(async()=>{const mongo=await import('mongodb');ObjectId=mongo.ObjectId;client=new mongo.MongoClient(uri,{serverSelectionTimeoutMS:7000,maxPoolSize:8,minPoolSize:0});await client.connect();const d=client.db(dbName);
- await Promise.all([d.collection('users').createIndex({handle:1},{unique:true}),d.collection('sessions').createIndex({expiresAt:1},{expireAfterSeconds:0}),d.collection('posts').createIndex({channel:1,createdAt:-1}),d.collection('orders').createIndex({status:1,createdAt:1}),d.collection('orders').createIndex({customer:1}),d.collection('orders').createIndex({rider:1}),d.collection('orders').createIndex({activeRider:1},{unique:true,partialFilterExpression:{activeRider:{$exists:true}}})]);db=d;return d})().catch(async()=>{await client?.close().catch(()=>{});client=null;initPromise=null;throw Object.assign(new Error('Database unavailable'),{status:503})});
+ await Promise.all([d.collection('users').createIndex({handle:1},{unique:true}),d.collection('users').createIndex({socialId:1},{unique:true,partialFilterExpression:{socialId:{$type:'string'}}}),d.collection('friendships').createIndex({pair:1},{unique:true}),d.collection('friendships').createIndex({members:1}),d.collection('contacts').createIndex({owner:1,target:1},{unique:true}),d.collection('bug_reports').createIndex({uid:1,createdAt:-1}),d.collection('sessions').createIndex({expiresAt:1},{expireAfterSeconds:0}),d.collection('posts').createIndex({channel:1,createdAt:-1}),d.collection('orders').createIndex({status:1,createdAt:1}),d.collection('orders').createIndex({customer:1}),d.collection('orders').createIndex({rider:1}),d.collection('orders').createIndex({activeRider:1},{unique:true,partialFilterExpression:{activeRider:{$exists:true}}})]);db=d;return d})().catch(async()=>{await client?.close().catch(()=>{});client=null;initPromise=null;throw Object.assign(new Error('Database unavailable'),{status:503})});
  return initPromise;
 }
 const deny=(status,message)=>{throw Object.assign(new Error(message),{status})};
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
 const publicOrder=o=>({id:String(o._id),item:o.item,market:o.market,pickup:o.pickup,destination:o.destination,price:o.price,reward:o.reward,status:o.status,customer:o.customerName,rider:o.riderName||null,createdAt:o.createdAt});
-const who=u=>({id:String(u._id),handle:u.handle,balance:u.balance,deliveries:u.deliveries||0,displayName:u.displayName||u.handle,bio:u.bio||'',isAdmin:u.role==='admin',createdAt:u.createdAt,updatedAt:u.updatedAt||u.createdAt,hasRecovery:!!u.recoveryHash});
+const who=u=>({id:String(u._id),handle:u.handle,balance:u.balance,deliveries:u.deliveries||0,displayName:u.displayName||u.handle,socialId:u.socialId||null,bio:u.bio||'',isAdmin:u.role==='admin',createdAt:u.createdAt,updatedAt:u.updatedAt||u.createdAt,hasRecovery:!!u.recoveryHash});
 const authLimit=rateLimiter(12,10*60*1000),apiLimit=rateLimiter(150,60*1000);
 async function input(req){if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))deny(415,'JSON required');let bytes=0,chunks=[];for await(const ch of req){bytes+=ch.length;if(bytes>16384)deny(413,'Request too large');chunks.push(ch)}let b;try{b=JSON.parse(Buffer.concat(chunks))}catch{deny(400,'Invalid JSON')}if(!b||typeof b!=='object'||Array.isArray(b))deny(400,'Object required');return b}
 function sessionCookie(res,value,age){res.setHeader('Set-Cookie','gkp_session='+value+'; Path=/api; HttpOnly; SameSite=Strict; Max-Age='+age+(prod?'; Secure':''))}
@@ -70,8 +70,43 @@ async function api(req,res,url){
   const b=await input(req);if(!passOK(b.password)||!await verifyPassword(b.password,u.password))deny(403,'Incorrect password');
   const code=token();await users.updateOne({_id:uid,password:u.password},{$set:{recoveryHash:digest(code),updatedAt:new Date()}});return json(res,200,{code});
  }
+ if(route==='/api/profile/social'&&method==='POST'){
+  const b=await input(req);if(typeof b.socialId!=='string')deny(400,'Invalid display ID');const value=b.socialId.trim().replace(/^@/,'').toLowerCase();if(value&&!/^[a-z0-9_][a-z0-9_.]{1,28}[a-z0-9_]$/.test(value))deny(400,'Use 3–30 letters, digits, underscores or periods');
+  try{await users.updateOne({_id:uid},value?{$set:{socialId:value,updatedAt:new Date()}}:{$unset:{socialId:''},$set:{updatedAt:new Date()}})}catch(e){if(e.code===11000)deny(409,'Display ID already taken');throw e}return json(res,200,{ok:true});
+ }
+ const friends=d.collection('friendships'),contacts=d.collection('contacts'),bugs=d.collection('bug_reports');
+ const summary=p=>({handle:p.handle,displayName:p.displayName||p.handle,socialId:p.socialId||null,id:String(p._id)});
+ if(route==='/api/players'&&method==='GET'){
+  const h=(url.searchParams.get('handle')||'').replace(/^@/,'').toLowerCase();if(!/^[a-z0-9_.]{3,30}$/.test(h))deny(400,'Enter an exact player handle');const p=await users.findOne({disabled:{$ne:true},_id:{$ne:uid},$or:[{handle:h},{socialId:h}]},{projection:{handle:1,displayName:1,socialId:1}});return json(res,200,{player:p?summary(p):null});
+ }
+ if(route==='/api/friends'&&method==='GET'){
+  const items=await friends.find({members:uid}).sort({updatedAt:-1}).limit(100).toArray(),cs=await contacts.find({owner:uid}).sort({updatedAt:-1}).limit(100).toArray();
+  const ids=[...items.flatMap(f=>f.members).filter(i=>!i.equals(uid)),...cs.map(c=>c.target)];const others=ids.length?await users.find({_id:{$in:ids},disabled:{$ne:true}},{projection:{handle:1,displayName:1,socialId:1}}).toArray():[];const by=new Map(others.map(p=>[String(p._id),summary(p)]));
+  return json(res,200,{friends:items.map(f=>({id:String(f._id),player:by.get(String(f.members.find(i=>!i.equals(uid)))),status:f.status,incoming:!f.requester.equals(uid)})).filter(f=>f.player),contacts:cs.map(c=>({player:by.get(String(c.target)),label:c.label})).filter(c=>c.player)});
+ }
+ if(route==='/api/friends/request'&&method==='POST'){
+  const b=await input(req);if(!cleanId(b.playerId))deny(400,'Invalid player');const target=new ObjectId(b.playerId);if(target.equals(uid)||!await users.findOne({_id:target,disabled:{$ne:true}},{projection:{_id:1}}))deny(404,'Player not found');
+  if(await friends.countDocuments({requester:uid,status:'pending'})>=30)deny(429,'Too many pending requests');const pair=[String(uid),String(target)].sort().join(':');
+  try{await friends.insertOne({pair,members:[uid,target],requester:uid,status:'pending',createdAt:new Date(),updatedAt:new Date()})}catch(e){if(e.code===11000)deny(409,'Friend request already exists');throw e}
+  return json(res,201,{ok:true});
+ }
+ const fm=route.match(/^\/api\/friends\/([a-f0-9]{24})\/(accept|remove)$/);
+ if(fm&&method==='POST'){
+  const _id=new ObjectId(fm[1]);if(fm[2]==='accept'){const r=await friends.updateOne({_id,members:uid,requester:{$ne:uid},status:'pending'},{$set:{status:'accepted',updatedAt:new Date()}});if(!r.modifiedCount)deny(404,'Pending request not found')}else{const r=await friends.deleteOne({_id,members:uid});if(!r.deletedCount)deny(404,'Friendship not found')}return json(res,200,{ok:true});
+ }
+ if(route==='/api/contacts'&&method==='POST'){
+  const b=await input(req);if(!cleanId(b.playerId))deny(400,'Invalid player');const target=new ObjectId(b.playerId);if(target.equals(uid))deny(400,'Cannot save yourself');const label=bodyText(b.label,40);if(!label)deny(400,'Contact name is required');if(!await friends.findOne({members:{$all:[uid,target]},status:'accepted'}))deny(403,'Accept a friend request before saving a contact');if(await contacts.countDocuments({owner:uid})>=100&&!await contacts.findOne({owner:uid,target}))deny(409,'Contact limit reached');await contacts.updateOne({owner:uid,target},{$set:{label,updatedAt:new Date()},$setOnInsert:{createdAt:new Date()}},{upsert:true});return json(res,200,{ok:true});
+ }
+ if(route==='/api/contacts/remove'&&method==='POST'){const b=await input(req);if(!cleanId(b.playerId))deny(400,'Invalid player');await contacts.deleteOne({owner:uid,target:new ObjectId(b.playerId)});return json(res,200,{ok:true})}
+ if(route==='/api/bugs'&&method==='POST'){
+  const b=await input(req),title=bodyText(b.title,100),description=bodyText(b.description,1500);if(!title||!description||!['graphics','map','phone','account','gameplay','other'].includes(b.category))deny(400,'Complete all report fields');if(await bugs.countDocuments({uid,createdAt:{$gt:new Date(Date.now()-3600000)}})>=5)deny(429,'Try again later');await bugs.insertOne({uid,handle:u.handle,title,description,category:b.category,status:'open',createdAt:new Date(),updatedAt:new Date()});return json(res,201,{ok:true});
+ }
  if(route.startsWith('/api/admin/')){
   if(u.role!=='admin')deny(403,'Administrator access required');
+  if(route==='/api/admin/bugs'&&method==='GET'){const items=await bugs.find({},{projection:{title:1,description:1,category:1,status:1,handle:1,createdAt:1}}).sort({createdAt:-1}).limit(100).toArray();return json(res,200,{reports:items.map(r=>({...r,id:String(r._id),_id:undefined}))})}
+  const bm=route.match(/^\/api\/admin\/bugs\/([a-f0-9]{24})$/);
+  if(bm&&method==='PATCH'){const b=await input(req);if(!['open','resolved'].includes(b.status))deny(400,'Invalid report status');const r=await bugs.updateOne({_id:new ObjectId(bm[1])},{$set:{status:b.status,updatedAt:new Date()}});if(!r.matchedCount)deny(404,'Report not found');return json(res,200,{ok:true})}
+
   if(route==='/api/admin/overview'&&method==='GET'){
    const [total,active,postCount,orderCount,deliveries,people,feed]=await Promise.all([users.countDocuments(),users.countDocuments({disabled:{$ne:true}}),posts.countDocuments(),orders.countDocuments(),orders.countDocuments({status:'delivered'}),users.find({},{projection:{handle:1,role:1,disabled:1,createdAt:1,deliveries:1}}).sort({createdAt:-1}).limit(100).toArray(),posts.find({},{projection:{author:1,text:1,channel:1,createdAt:1}}).sort({createdAt:-1}).limit(50).toArray()]);
    return json(res,200,{stats:{users:total,active,posts:postCount,orders:orderCount,deliveries},users:people.map(p=>({id:String(p._id),handle:p.handle,role:p.role||'player',disabled:!!p.disabled,createdAt:p.createdAt,deliveries:p.deliveries||0})),posts:feed.map(p=>({id:String(p._id),author:p.author,text:p.text,channel:p.channel,createdAt:p.createdAt}))});
@@ -93,12 +128,12 @@ async function api(req,res,url){
    orders.find({status:'placed',customer:{$ne:uid}}).sort({createdAt:1}).limit(35).toArray(),
    posts.find({}).sort({createdAt:-1}).limit(60).toArray()
   ]);
-  return json(res,200,{user:who(u),catalog:products,orders:mine.map(publicOrder),jobs:jobs.map(publicOrder),posts:feed.map(p=>({id:String(p._id),author:p.author,channel:p.channel,text:p.text,createdAt:p.createdAt,likes:(p.likes||[]).length,liked:(p.likes||[]).some(i=>i.equals(uid)),mine:p.uid.equals(uid)})),save:u.save||null});
+  return json(res,200,{user:who(u),catalog:products,orders:mine.map(publicOrder),jobs:jobs.map(publicOrder),posts:feed.map(p=>({id:String(p._id),author:p.author,socialId:p.socialId||null,channel:p.channel,text:p.text,createdAt:p.createdAt,likes:(p.likes||[]).length,liked:(p.likes||[]).some(i=>i.equals(uid)),mine:p.uid.equals(uid)})),save:u.save||null});
  }
  if(route==='/api/posts'&&method==='POST'){
   const b=await input(req),text=bodyText(b.text,280);if(!text||!['social','photos'].includes(b.channel))deny(400,'Invalid post');
   if(await posts.countDocuments({uid,createdAt:{$gt:new Date(Date.now()-60000)}})>=6)deny(429,'Posting too quickly');
-  await posts.insertOne({uid,author:u.handle,channel:b.channel,text,likes:[],createdAt:new Date()});return json(res,201,{ok:true});
+  await posts.insertOne({uid,author:u.handle,socialId:u.socialId||null,channel:b.channel,text,likes:[],createdAt:new Date()});return json(res,201,{ok:true});
  }
  const postMatch=route.match(/^\/api\/posts\/([0-9a-f]{24})\/(like|delete)$/);
  if(postMatch&&method==='POST'){const _id=new ObjectId(postMatch[1]);if(postMatch[2]==='delete'){const r=await posts.deleteOne({_id,uid});if(!r.deletedCount)deny(404,'Post not found')}else{const b=await input(req);if(typeof b.liked!=='boolean')deny(400,'Invalid like');const r=await posts.updateOne({_id},b.liked?{$addToSet:{likes:uid}}:{$pull:{likes:uid}});if(!r.matchedCount)deny(404,'Post not found')}return json(res,200,{ok:true})}

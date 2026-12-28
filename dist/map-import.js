@@ -1,0 +1,28 @@
+(() => {
+'use strict';
+const ORIGIN=[26.74967778,83.39764167],RADIUS=1600,SCALE=5,ENDPOINT='https://overpass-api.de/api/interpreter',DB='gu-world-v5',KEY='osm';
+const QUERY='[out:json][timeout:180];(way(around:8000,26.74967778,83.39764167)["highway"];way(around:8000,26.74967778,83.39764167)["building"];way(around:8000,26.74967778,83.39764167)["railway"~"^(rail|light_rail|platform)$"];node(around:8000,26.74967778,83.39764167)["railway"="level_crossing"];way(around:8000,26.74967778,83.39764167)["natural"~"^(water|wood|wetland|scrub)$"];way(around:8000,26.74967778,83.39764167)["landuse"~"^(forest|farmland|grass|meadow)$"];nwr(around:8000,26.74967778,83.39764167)["name"]["shop"];nwr(around:8000,26.74967778,83.39764167)["name"]["railway"~"^(station|halt)$"];nwr(around:8000,26.74967778,83.39764167)["name"]["amenity"~"^(marketplace|hospital|restaurant|cafe)$"];);out geom;';
+function xy(lat,lon){return [Math.round((lon-ORIGIN[1])*111320*Math.cos(ORIGIN[0]*Math.PI/180)/SCALE*1000)/1000,Math.round((ORIGIN[0]-lat)*111320/SCALE*1000)/1000]}
+const valid=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.hypot(...p)<RADIUS+180;
+const clean=s=>String(s||'').replace(/[<>&"'\x00-\x1f]/g,' ').trim().slice(0,100);
+function convert(raw){if(!raw||!Array.isArray(raw.elements)||raw.elements.length>400000)throw Error('Select an OpenStreetMap Overpass JSON export (maximum 400,000 features).');const roads=[],buildings=[],landcover=[],rails=[],crossings=[],pois=[];let estimate=0,heights=0;
+for(const e of raw.elements){const t=e.tags||{},poly=Array.isArray(e.geometry)?e.geometry.filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)).map(p=>xy(p.lat,p.lon)):[];const point=Number.isFinite(e.lat)&&Number.isFinite(e.lon)?xy(e.lat,e.lon):poly.length?poly.reduce((acc,p)=>[acc[0]+p[0]/poly.length,acc[1]+p[1]/poly.length],[0,0]):null;
+ if(t.railway==='level_crossing'&&valid(point)){crossings.push(point);continue}
+ if(point&&valid(point)&&t.name&&(t.shop||['station','halt'].includes(t.railway)||['marketplace','hospital','restaurant','cafe'].includes(t.amenity))&&pois.length<850)pois.push([clean(t.name),point,t.railway?'station':t.amenity==='hospital'?'hospital':'market']);
+ if(e.type!=='way'||poly.length<2||!poly.some(valid)||!poly.every(p=>p.every(Number.isFinite)&&Math.hypot(...p)<RADIUS+1200))continue;
+ if(t.highway&&!['construction','proposed','steps','raceway','footway','path','cycleway','pedestrian'].includes(t.highway)){const major=['motorway','trunk','primary','secondary','tertiary'].includes(t.highway),width=major?9:5;roads.push([clean(t.name||'Mapped '+t.highway),width,major,poly]);continue}
+ if(['rail','light_rail'].includes(t.railway)){rails.push(poly);continue}
+ if(poly.length<4||Math.hypot(poly[0][0]-poly.at(-1)[0],poly[0][1]-poly.at(-1)[1])>.01)continue;poly.pop();
+ if(t.building&&t.building!=='no'&&poly.length<=220){let h=parseFloat(t.height),mapped=Number.isFinite(h)&&h>0;if(!mapped){const levels=parseFloat(t['building:levels']);h=Number.isFinite(levels)&&levels>0?levels*3:6;mapped=Number.isFinite(levels)&&levels>0}if(mapped)heights++;else estimate++;buildings.push([Math.min(80,Math.max(2,h)),poly,clean(t.name),mapped]);continue}
+ const kind=t.natural||t.landuse||t.leisure;if(['water','wetland','wood','forest','grass','meadow','farmland','park','scrub'].includes(kind)&&poly.length<300)landcover.push([kind,poly]);
+}
+if(roads.length<100||buildings.length<100)throw Error('The data does not contain enough roads and buildings near Mohaddipur. Export the provided 8 km query.');if(roads.length>80000||buildings.length>150000)throw Error('Map is too large for this browser edition. Export a smaller area.');return{source:'OpenStreetMap contributors (ODbL)',origin:ORIGIN,roads,buildings,landcover,rails,crossings,pois,meta:{heights,estimate,importedAt:new Date().toISOString()}}}
+let dbPromise;
+function db(){if(!window.indexedDB)return Promise.reject(Error('Local map storage is unavailable'));return dbPromise||=new Promise((res,rej)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function read(){const d=await db();return new Promise((res,rej)=>{const r=d.transaction('data').objectStore('data').get(KEY);r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)})}
+async function store(value){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction('data','readwrite'),s=tx.objectStore('data');if(value)s.put(value,KEY);else s.delete(KEY);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
+async function fromFile(file){if(!file||file.size>120e6)throw Error('Choose an Overpass JSON file smaller than 120 MB');const g=convert(JSON.parse(await file.text()));await store(g);return g}
+async function fetchMap(){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),240000);try{const r=await fetch(ENDPOINT,{method:'POST',body:new URLSearchParams({data:QUERY}),signal:ctrl.signal,credentials:'omit'});if(!r.ok)throw Error('Map source returned HTTP '+r.status+'. Try the JSON export option.');const g=convert(await r.json());await store(g);return g}finally{clearTimeout(timer)}}
+const stats=g=>g?g.roads.length.toLocaleString()+' road ways · '+g.buildings.length.toLocaleString()+' building footprints · '+g.rails.length+' railway ways · '+g.crossings.length+' crossings. '+(g.meta?.estimate||0)+' building heights estimated.':'No imported map. The stylized city is active.';
+window.GKPMap={query:QUERY,convert,read,store,fromFile,fetchMap,stats,async initialize(){try{const g=await read();if(g?.roads?.length&&g?.buildings?.length)window.GU_GEO=g}catch{}return window.GU_GEO}};
+})();

@@ -12,3 +12,5 @@
 #rainOverlay.raining::after{background-size:70% 70%;animation-duration:.35s;opacity:.42}
 @keyframes rainfall{from{transform:translate(0,-6%)}to{transform:translate(-2%,6%)}}
 #fpsHud{position:absolute;left:50%;top:70px;z-index:15;color:#d8f66c;background:#071214b9;border:1px solid #ffffff22;font:11px monospace;padding:6px 10px;border-radius:5px}
+
+.map-source-credit{position:fixed;right:7px;bottom:4px;font:10px system-ui;color:#e4eadc;background:#0c171cbc;padding:2px 5px;z-index:60;text-decoration:none}

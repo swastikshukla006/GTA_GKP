@@ -6,6 +6,7 @@ window.GU_CITY = {
  locations:[
  // id, name, latitude, longitude, visual type, source quality (approximate neighborhood centroid where marked)
  ['moh','Mohaddipur Chowk',26.74967778,83.39764167,'junction','verified'],
+ ['smartmoh','SMART Bazaar Mohaddipur',26.7500107,83.3980691,'mall','verified (public store locator)'],
  ['university','DDU Gorakhpur University',26.752614,83.381033,'campus','verified'],
  ['golghar','Golghar',26.754556,83.371997,'market','verified'],
  ['civil','Civil Lines',26.747078,83.373133,'market','verified'],

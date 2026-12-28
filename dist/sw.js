@@ -1,5 +1,5 @@
-const CACHE='gkp-static-v4.0.1';
-const FILES=['/','/index.html','/play.html','/404.html','/portal.css','/portal.js','/settings.css','/settings.js','/pwa.js','/zip.js','/style.css','/phone.css','/phone.js','/city.js','/geo-data.js','/avatar.js','/game.js','/manifest.webmanifest','/assets/icon-192.png','/assets/icon-512.png'];
+const CACHE='gkp-static-v5.0.0';
+const FILES=['/','/index.html','/play.html','/404.html','/portal.css','/portal.js','/settings.css','/settings.js','/pwa.js','/zip.js','/style.css','/phone.css','/phone.js','/city.js','/geo-data.js','/avatar.js','/game.js','/map-import.js','/game-loader.js','/manifest.webmanifest','/assets/icon-192.png','/assets/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);for(const path of FILES){const res=await fetch(path,{cache:'reload',credentials:'same-origin'});if(!res.ok||res.redirected)throw Error('Unable to cache shell');await c.put(path,res)}await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('gkp-static-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==self.location.origin||u.pathname.startsWith('/api/')||!FILES.includes(u.pathname))return;
