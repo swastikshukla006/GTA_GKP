@@ -34,8 +34,10 @@ Privacy/security: passwords use salted scrypt, random opaque server-side session
 
 ## Version 5 additions
 - Settings → Real map data can download an OpenStreetMap Overpass JSON extract for the 8 km region (the browser contacts the public map endpoint only at user request), or import a downloaded extract. The data is stored in IndexedDB on the device; the baseline stylized map remains available. Real geometry includes road ways, mapped building footprints, named public POIs, rail ways and tagged railway level crossings. Building heights come from map tags where present; otherwise estimated. Terrain DEM remains optional using the Python importer; detailed photorealistic facades and interiors are not included. The public map source is OpenStreetMap, ODbL: https://www.openstreetmap.org/copyright. The public store locator identifies the SMART Bazaar Mohaddipur pin: https://stores.reliancesmartbazaar.com/reliance-smart-bazaar-hypermarket-mohhadipur-crossing-gorakhpur-280157/Photos-Videos.
-- Settings can manage graphics and map. Phone: friend requests (mutual acceptance), contacts, optional unique self-declared social display ID (not verification or real social integration), local game screenshot camera, authenticated bug reports and admin moderation.
+- Settings can manage graphics and map. Phone: friend requests (mutual acceptance), contacts, unique in-game usernames only (no real social integration), local game screenshot camera, authenticated bug reports and admin moderation.
 - Hindi NPC dialogue and train crossing reactions are simulated. Traffic is fictional AI, not real-time surveillance or live vehicle data.
 - HDR-inspired filmic color grading is an SDR rendering approximation, not a hardware HDR output or photorealistic HDRI pipeline.
 - Story cheat codes: GKP500, GKPTURBO, GKPHOME (offline only). Environment: GKP DAY, GKP NIGHT, GKP RAIN, GKP CLEAR.
 - A donation QR must be supplied by its authorized owner; no QR, payment details or real payment processing are bundled.
+
+Version 5.1: the game start screen offers Load Real Map; social identity uses only the registered game username. Real-map data is never represented as bundled or loaded without a successful import. Donation details pending a privacy-preserving QR from the owner.
