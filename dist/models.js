@@ -1,0 +1,40 @@
+/* Licensed, self-contained GLB assets; loaded only when the 3D engine requests them.
+   Supports the deliberately constrained, uncompressed glTF 2.0 export from convert_assets.py. */
+(() => {
+'use strict';
+const manifest={
+ sedan:{file:'sedan.glb',size:[1.99,1.67,4.13]},auto:{file:'auto.glb',size:[1.3,1.91,2.2]},
+ bus:{file:'bus.glb',size:[2.7,3.4,9.73]},van:{file:'van.glb',size:[2.42,2.5,5.13]},
+ motorbike:{file:'motorbike.glb',size:[.97,1.5,1.68]},building:{file:'building.glb',size:[4.455,7.386,4.011]},
+ utility_box_01:{file:'utility_box_01.glb',size:[.52,1.12,.43]},
+ street_lamp_01:{file:'street_lamp_01.glb',size:[.704,3.871,.386]},
+ rollershutter_door:{file:'rollershutter_door.glb',size:[1.08,2.4,.3]}
+};
+function parse(bytes) {
+ const d=new DataView(bytes);
+ if(d.byteLength<28||d.getUint32(0,true)!==0x46546c67||d.getUint32(4,true)!==2||d.getUint32(8,true)!==d.byteLength)throw Error('Invalid GLB');
+ const n=d.getUint32(12,true);
+ if(d.getUint32(16,true)!==0x4e4f534a||20+n+8>d.byteLength||d.getUint32(24+n,true)!==0x004e4942)throw Error('Missing GLB chunks');
+ const json=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,n))),bin=28+n;
+ if(json.extensionsRequired?.length)throw Error('Unsupported required GLB extension');
+ const kinds={5121:[1,'getUint8'],5123:[2,'getUint16'],5125:[4,'getUint32'],5126:[4,'getFloat32']};
+ function accessor(id){const a=json.accessors[id],v=json.bufferViews[a.bufferView],kind=kinds[a.componentType],count={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];if(!kind||!count||a.sparse||v.buffer!==0)throw Error('Unsupported accessor');const stride=v.byteStride||kind[0]*count,start=bin+(v.byteOffset||0)+(a.byteOffset||0);if(start+(a.count-1)*stride+kind[0]*count>d.byteLength)throw Error('Invalid accessor bounds');const out=new (a.type==='SCALAR'&&a.componentType!==5126?Uint32Array:Float32Array)(a.count*count);for(let i=0;i<a.count;i++)for(let k=0;k<count;k++)out[i*count+k]=d[kind[1]](start+i*stride+k*kind[0],true);return out}
+ function image(id){let v=json.bufferViews[json.images[id].bufferView];return new Blob([new Uint8Array(bytes,bin+(v.byteOffset||0),v.byteLength)],{type:json.images[id].mimeType})}
+ const primitives=[];
+ for(const node of json.nodes||[]){if(node.mesh===undefined)continue;if(node.rotation||node.scale||node.matrix||node.children)throw Error('Unexpected non-baked transform');const pivot=node.translation||[0,0,0];for(const p of json.meshes[node.mesh].primitives){if((p.mode??4)!==4)throw Error('Only triangles supported');const pos=accessor(p.attributes.POSITION),nor=accessor(p.attributes.NORMAL),uv=accessor(p.attributes.TEXCOORD_0),ind=accessor(p.indices);const verts=new Float32Array(pos.length/3*11);for(let i=0;i<pos.length/3;i++){verts.set([pos[i*3]+pivot[0],pos[i*3+1]+pivot[1],pos[i*3+2]+pivot[2],nor[i*3],nor[i*3+1],nor[i*3+2],1,1,1,uv[i*2],uv[i*2+1]],11*i)}let max=0;for(const i of ind){if(i>=pos.length/3)throw Error('Index outside primitive');max=Math.max(max,i)}if(max>65535)throw Error('Asset exceeds 16-bit index budget');primitives.push({verts,indices:new Uint16Array(ind),material:json.materials[p.material]||{},pivot,wheel:node.name?.startsWith('wheel_')})}}
+ return{json,primitives,image};
+}
+function create(gl,onReady=()=>{}) {
+ const cache=new Map(),pending=new Set(),failed=new Set(),todo=[];let loading=0;
+ function texture(){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));return tex}
+ const white=texture(),flat=texture();gl.bindTexture(gl.TEXTURE_2D,flat);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,255,255]));
+ async function upload(blob){const tex=texture(),u=URL.createObjectURL(blob);try{const img=new Image();img.src=u;await img.decode();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.generateMipmap(gl.TEXTURE_2D);const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return tex}finally{URL.revokeObjectURL(u)}}
+ async function load(name){const r=await fetch('assets/models/'+manifest[name].file);if(!r.ok||r.redirected)throw Error('Model not available');const data=parse(await r.arrayBuffer()),textures=await Promise.all((data.json.images||[]).map((_,i)=>upload(data.image(i))));const tex=(ref,fallback)=>ref?textures[data.json.textures[ref.index].source]||fallback:fallback;
+ const result=data.primitives.map(p=>{const b=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,p.verts,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,p.indices,gl.STATIC_DRAW);const m=p.material,pbr=m.pbrMetallicRoughness||{};return{b,ib,n:p.indices.length,stride:44,uv:true,pivot:p.pivot,wheel:p.wheel,material:{base:tex(pbr.baseColorTexture,white),normal:tex(m.normalTexture,flat),mr:tex(pbr.metallicRoughnessTexture,white),rough:pbr.roughnessFactor??1,metal:pbr.metallicFactor??1,normalStrength:m.normalTexture?(m.normalTexture.scale??1):0,baseFactor:pbr.baseColorFactor||[1,1,1,1],alpha:m.alphaMode==='MASK'?(m.alphaCutoff??.5):0}}});cache.set(name,result);onReady(name);
+ }
+ function pump(){while(loading<2&&todo.length){const name=todo.shift();loading++;load(name).catch(e=>{failed.add(name);console.warn('Model fallback:',name,e.message)}).finally(()=>{pending.delete(name);loading--;pump()})}}
+ function get(name){if(!manifest[name])return null;if(!cache.has(name)&&!pending.has(name)&&!failed.has(name)){pending.add(name);todo.push(name);pump()}return cache.get(name)||null}
+ return{get,white,flat,manifest,stats:()=>({loaded:[...cache.keys()],failed:[...failed],pending:[...pending]})};
+}
+window.GKPModels={parse,create,manifest};
+})();
