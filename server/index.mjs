@@ -20,11 +20,11 @@ async function database(){
 const deny=(status,message)=>{throw Object.assign(new Error(message),{status})};
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
 const publicOrder=o=>({id:String(o._id),item:o.item,market:o.market,pickup:o.pickup,destination:o.destination,price:o.price,reward:o.reward,status:o.status,customer:o.customerName,rider:o.riderName||null,createdAt:o.createdAt});
-const who=u=>({handle:u.handle,balance:u.balance,deliveries:u.deliveries||0});
+const who=u=>({id:String(u._id),handle:u.handle,balance:u.balance,deliveries:u.deliveries||0,displayName:u.displayName||u.handle,bio:u.bio||'',isAdmin:u.role==='admin',createdAt:u.createdAt,updatedAt:u.updatedAt||u.createdAt,hasRecovery:!!u.recoveryHash});
 const authLimit=rateLimiter(12,10*60*1000),apiLimit=rateLimiter(150,60*1000);
 async function input(req){if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))deny(415,'JSON required');let bytes=0,chunks=[];for await(const ch of req){bytes+=ch.length;if(bytes>16384)deny(413,'Request too large');chunks.push(ch)}let b;try{b=JSON.parse(Buffer.concat(chunks))}catch{deny(400,'Invalid JSON')}if(!b||typeof b!=='object'||Array.isArray(b))deny(400,'Object required');return b}
 function sessionCookie(res,value,age){res.setHeader('Set-Cookie','gkp_session='+value+'; Path=/api; HttpOnly; SameSite=Strict; Max-Age='+age+(prod?'; Secure':''))}
-async function actor(req,d){const m=(req.headers.cookie||'').match(/(?:^|;\s*)gkp_session=([A-Za-z0-9_-]{43})(?:;|$)/);if(!m)deny(401,'Sign in first');const s=await d.collection('sessions').findOne({_id:digest(m[1]),expiresAt:{$gt:new Date()}});if(!s)deny(401,'Session expired');const u=await d.collection('users').findOne({_id:s.uid});if(!u)deny(401,'Session invalid');return {u,s}}
+async function actor(req,d){const m=(req.headers.cookie||'').match(/(?:^|;\s*)gkp_session=([A-Za-z0-9_-]{43})(?:;|$)/);if(!m)deny(401,'Sign in first');const s=await d.collection('sessions').findOne({_id:digest(m[1]),expiresAt:{$gt:new Date()}});if(!s)deny(401,'Session expired');const u=await d.collection('users').findOne({_id:s.uid});if(!u||u.disabled)deny(401,'Session invalid');return {u,s}}
 async function issue(d,res,u){const raw=token();await d.collection('sessions').insertOne({_id:digest(raw),uid:u._id,expiresAt:new Date(Date.now()+7*86400000)});sessionCookie(res,raw,7*86400);return who(u)}
 async function txn(fn){const session=client.startSession();try{return await session.withTransaction(()=>fn(session))}finally{await session.endSession()}}
 async function api(req,res,url){
@@ -35,21 +35,57 @@ async function api(req,res,url){
   if(req.headers['x-gkp-client']!=='phone')deny(403,'Client header required');
   const origin=req.headers.origin;if(origin&&!allowed.has(origin)&&!( !prod && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)))deny(403,'Origin not allowed');
  }
- const isAuth=route==='/api/register'||route==='/api/login';if(isAuth&&!authLimit(req.socket.remoteAddress||'unknown'))deny(429,'Too many sign-in attempts');
+ const isAuth=route==='/api/register'||route==='/api/login';if((isAuth||route==='/api/recovery/reset'||route==='/api/profile/password'||route==='/api/recovery/generate')&&!authLimit(req.socket.remoteAddress||'unknown'))deny(429,'Too many sign-in attempts');
  const d=await database(), users=d.collection('users'),sessions=d.collection('sessions'),orders=d.collection('orders'),posts=d.collection('posts');
  if(isAuth&&method==='POST'){
   const b=await input(req);if(!handleOK(b.handle)||!passOK(b.password))deny(400,'Use a 3–24 character game handle and a password of 10–128 characters.');
   const handle=b.handle.toLowerCase();
   if(route==='/api/register'){
    if(prod&&!invite)deny(503,'Registration disabled');if(invite&&!equal(b.invite||'',invite))deny(403,'Invalid invitation code');
-   const u={handle,password:await hashPassword(b.password),balance:600,deliveries:0,createdAt:new Date()};
+   const u={handle,password:await hashPassword(b.password),balance:600,deliveries:0,role:'player',createdAt:new Date(),updatedAt:new Date()};
    try{const r=await users.insertOne(u);u._id=r.insertedId}catch(e){if(e.code===11000)deny(409,'Handle unavailable');throw e}
    return json(res,201,{user:await issue(d,res,u)});
   }
-  const u=await users.findOne({handle});if(!await verifyPassword(b.password,u?.password||'0'.repeat(32)+':'+'0'.repeat(128))||!u)deny(401,'Invalid sign-in');
+  const u=await users.findOne({handle});if(!await verifyPassword(b.password,u?.password||'0'.repeat(32)+':'+'0'.repeat(128))||!u||u.disabled)deny(401,'Invalid sign-in');
   return json(res,200,{user:await issue(d,res,u)});
  }
+ if(route==='/api/recovery/reset'&&method==='POST'){
+  const b=await input(req);if(!handleOK(b.handle)||!passOK(b.password)||typeof b.code!=='string'||!/^[-_A-Za-z0-9]{43}$/.test(b.code))deny(400,'Invalid recovery details');
+  const hash=digest(b.code),u=await users.findOne({handle:b.handle.toLowerCase(),recoveryHash:hash,disabled:{$ne:true}});if(!u)deny(401,'Invalid or used recovery code');
+  const password=await hashPassword(b.password);
+  await txn(async session=>{const r=await users.updateOne({_id:u._id,recoveryHash:hash,disabled:{$ne:true}},{$set:{password,updatedAt:new Date()},$unset:{recoveryHash:''}},{session});if(!r.modifiedCount)deny(401,'Invalid or used recovery code');await sessions.deleteMany({uid:u._id},{session})});
+  sessionCookie(res,'',0);return json(res,200,{ok:true});
+ }
  const {u,s}=await actor(req,d),uid=u._id;
+ if(route==='/api/me'&&method==='GET')return json(res,200,{user:who(u)});
+ if(route==='/api/profile'&&method==='PATCH'){
+  const b=await input(req),name=bodyText(b.displayName,40);if(!name||typeof b.bio!=='string'||b.bio.length>200)deny(400,'Name 1–40 characters; bio up to 200 characters');
+  const updatedAt=new Date(),v={displayName:name,bio:b.bio.trim(),updatedAt};await users.updateOne({_id:uid},{$set:v});return json(res,200,{user:who({...u,...v})});
+ }
+ if(route==='/api/profile/password'&&method==='POST'){
+  const b=await input(req);if(!passOK(b.current)||!passOK(b.password)||!await verifyPassword(b.current,u.password))deny(400,'Current password or new password invalid');
+  const password=await hashPassword(b.password);await txn(async session=>{const r=await users.updateOne({_id:uid,password:u.password},{$set:{password,updatedAt:new Date()},$unset:{recoveryHash:''}},{session});if(!r.modifiedCount)deny(409,'Password changed, try again');await sessions.deleteMany({uid,_id:{$ne:s._id}},{session})});return json(res,200,{ok:true});
+ }
+ if(route==='/api/recovery/generate'&&method==='POST'){
+  const b=await input(req);if(!passOK(b.password)||!await verifyPassword(b.password,u.password))deny(403,'Incorrect password');
+  const code=token();await users.updateOne({_id:uid,password:u.password},{$set:{recoveryHash:digest(code),updatedAt:new Date()}});return json(res,200,{code});
+ }
+ if(route.startsWith('/api/admin/')){
+  if(u.role!=='admin')deny(403,'Administrator access required');
+  if(route==='/api/admin/overview'&&method==='GET'){
+   const [total,active,postCount,orderCount,deliveries,people,feed]=await Promise.all([users.countDocuments(),users.countDocuments({disabled:{$ne:true}}),posts.countDocuments(),orders.countDocuments(),orders.countDocuments({status:'delivered'}),users.find({},{projection:{handle:1,role:1,disabled:1,createdAt:1,deliveries:1}}).sort({createdAt:-1}).limit(100).toArray(),posts.find({},{projection:{author:1,text:1,channel:1,createdAt:1}}).sort({createdAt:-1}).limit(50).toArray()]);
+   return json(res,200,{stats:{users:total,active,posts:postCount,orders:orderCount,deliveries},users:people.map(p=>({id:String(p._id),handle:p.handle,role:p.role||'player',disabled:!!p.disabled,createdAt:p.createdAt,deliveries:p.deliveries||0})),posts:feed.map(p=>({id:String(p._id),author:p.author,text:p.text,channel:p.channel,createdAt:p.createdAt}))});
+  }
+  const match=route.match(/^\/api\/admin\/users\/([0-9a-f]{24})$/);
+  if(match&&method==='PATCH'){
+   const b=await input(req);if(typeof b.disabled!=='boolean')deny(400,'Invalid account status');const target=new ObjectId(match[1]);if(target.equals(uid))deny(403,'Cannot change your own account');
+   await txn(async session=>{const r=await users.updateOne({_id:target,role:{$ne:'admin'}},{$set:{disabled:b.disabled,updatedAt:new Date()}},{session});if(!r.matchedCount)deny(404,'Player not found');if(b.disabled)await sessions.deleteMany({uid:target},{session})});console.log('Admin player status updated');return json(res,200,{ok:true});
+  }
+  const pm=route.match(/^\/api\/admin\/posts\/([0-9a-f]{24})$/);
+  if(pm&&method==='DELETE'){const r=await posts.deleteOne({_id:new ObjectId(pm[1])});if(!r.deletedCount)deny(404,'Post not found');console.log('Admin removed post');return json(res,200,{ok:true})}
+  deny(404,'Not found');
+ }
+
  if(route==='/api/logout'&&method==='POST'){await sessions.deleteOne({_id:s._id});sessionCookie(res,'',0);return json(res,200,{ok:true})}
  if(route==='/api/state'&&method==='GET'){
   const [mine,jobs,feed]=await Promise.all([
@@ -89,7 +125,7 @@ async function api(req,res,url){
  }
  deny(404,'Not found');
 }
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.anim':'application/octet-stream','.glb':'model/gltf-binary','.png':'image/png'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.anim':'application/octet-stream','.glb':'model/gltf-binary','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=http.createServer(async(req,res)=>{try{
  res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
  const url=new URL(req.url,'http://localhost');
@@ -97,7 +133,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(prod)return json(res,404,{error:'API server'});
  if(req.method!=='GET'&&req.method!=='HEAD')deny(405,'Method not allowed');
  const p=path.resolve(root,'.'+(url.pathname==='/'?'/index.html':decodeURIComponent(url.pathname)));if(!p.startsWith(root+path.sep))deny(404,'Not found');
- if(!(await stat(p).catch(()=>null))?.isFile())deny(404,'Not found');
+ if(!(await stat(p).catch(()=>null))?.isFile()){res.writeHead(404,{'Content-Type':'text/html; charset=utf-8'});return res.end(await readFile(path.join(root,'404.html')))}
  const data=await readFile(p);res.writeHead(200,{'Content-Type':mime[path.extname(p)]||'application/octet-stream','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?null:data);
  }catch(e){if(res.headersSent)return res.end();const status=e.status||500;if(status===500)console.error('Request failed:',e.name);json(res,status,{error:status===500?'Server error':e.message})}});
 server.listen(port,'0.0.0.0',()=>console.log('Gorakhpur API listening on '+port));

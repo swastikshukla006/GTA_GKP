@@ -1,0 +1,14 @@
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:15px 0;border-bottom:1px solid #ffffff15;font-size:14px}
+.setting-row select{font:inherit;color:#e7e9e8;background:#202b30;border:1px solid #435051;border-radius:7px;padding:9px;max-width:52%}
+.setting-row input{accent-color:#d8f66c;width:18px;height:18px}
+.settings-note{font:13px/1.6 system-ui;color:#a0ada9}
+#graphicsPanel{border:1px solid #40504a;border-radius:16px;background:#121b1c;color:#ebf0ed;width:min(90vw,420px);padding:20px;box-shadow:0 24px 90px #0009}
+#graphicsPanel::backdrop{background:#091012b8;backdrop-filter:blur(4px)}
+.graphics-card header{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.graphics-card header h2{margin:0;font-size:23px}.graphics-card button{background:#273733;color:white;border:0;border-radius:7px;padding:8px 12px;cursor:pointer}.graphics-card a{display:inline-block;margin-top:12px;color:#d8f66c;text-decoration:none}
+#rainOverlay{position:absolute;inset:0;pointer-events:none;z-index:2;opacity:0;overflow:hidden;background:linear-gradient(0deg,#55727e08,#5a849b15);transition:opacity .65s}
+#rainOverlay.raining{opacity:.58}
+#rainOverlay.raining::before,#rainOverlay.raining::after{content:'';position:absolute;inset:-100%;background:repeating-linear-gradient(116deg,transparent 0px,transparent 90px,#aacadb70 91px,transparent 92px,transparent 131px);animation:rainfall .59s linear infinite}
+#rainOverlay.raining::after{background-size:70% 70%;animation-duration:.35s;opacity:.42}
+@keyframes rainfall{from{transform:translate(0,-6%)}to{transform:translate(-2%,6%)}}
+#fpsHud{position:absolute;left:50%;top:70px;z-index:15;color:#d8f66c;background:#071214b9;border:1px solid #ffffff22;font:11px monospace;padding:6px 10px;border-radius:5px}

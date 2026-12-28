@@ -7,6 +7,6 @@ node_modules/
 __pycache__/
 .DS_Store
 
-# Personal character assets are private and must not be committed to this public repository.
-dist/assets/*.glb
+# Private player model - never commit to the public repository
 dist/assets/avatar.anim
+dist/assets/*.glb
