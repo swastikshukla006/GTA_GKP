@@ -42,12 +42,12 @@ function district(id,zone){if(/^(civil|civilLines|civil_lines|civillines)$/i.tes
 function isOpen(v,minutes,rain=0){const c=catalog[v.type]||v,h=((minutes%1440)+1440)%1440/60;if(h<c.start||h>=c.end)return false;return !(rain>.8&&['balloon','kulfi','cobbler','barber'].includes(c.id))}
 function crowd(minutes,rain=0){const h=(minutes%1440)/60;return(h<5?.12:h<8?.58:h<12?.92:h<15?.68:h<20?1:h<23?.62:.22)*(rain>.8?.55:1)}
 function quote(price,attempt,seed){if(!Number.isFinite(price)||price<1)return null;return Math.max(1,Math.ceil(price*(attempt&&seed>.26?.82:1)))}
-function makePlan({i,j,chunk=160,roads,clear,biome,nearest,cover,limit=12}){
+function* planSteps({i,j,chunk=160,roads,clear,biome,nearest,cover,limit=12}){let work=0;
  const x0=i*chunk,z0=j*chunk,candidates=[],seen=new Set();
  // Stable sites sampled along mapped road segments. Keep a generous setback and
  // clear entire vendor footprint, including space for the serving area.
- for(const r of roads){if(r.tunnel||r.bridge||r.len<2.4)continue;const steps=Math.min(9,Math.max(1,Math.floor(r.len/7)));
-  for(let k=0;k<steps;k++){const t=(k+.5)*r.len/steps,mx=r.a.x+r.dx*t,mz=r.a.z+r.dz*t;if(mx<x0-5||mx>x0+chunk+5||mz<z0-5||mz>z0+chunk+5)continue;
+ for(const r of roads){if(++work%24===0)yield;if(r.tunnel||r.bridge||r.len<2.4)continue;const steps=Math.min(9,Math.max(1,Math.floor(r.len/7)));
+  for(let k=0;k<steps;k++){if(++work%24===0)yield;const t=(k+.5)*r.len/steps,mx=r.a.x+r.dx*t,mz=r.a.z+r.dz*t;if(mx<x0-5||mx>x0+chunk+5||mz<z0-5||mz>z0+chunk+5)continue;
    if((r.a.edges?.length>=3&&t<3)||(r.b.edges?.length>=3&&r.len-t<3))continue;
    for(const side of [-1,1]){const off=r.width/2+2.75,x=mx-r.dz*off*side,z=mz+r.dx*off*side;
     if(x<x0+4||z<z0+4||x>x0+chunk-4||z>z0+chunk-4||!clear(x,z,1.75))continue;
@@ -65,7 +65,7 @@ function makePlan({i,j,chunk=160,roads,clear,biome,nearest,cover,limit=12}){
   const choices=districts[c.area]||districts.open,type=choices[(Math.floor(c.h*choices.length)+vendors.length)%choices.length];const {road,side,h,...site}=c;
   vendors.push({...site,id:'v:'+Math.round(c.x*100)+':'+Math.round(c.z*100),type,radius:1.75,seed:h});
  }
- const junctions=new Set();for(const r of roads){if(!r.major||r.tunnel||r.bridge)continue;for(const n of [r.a,r.b]){if((n.edges?.length||0)<3||junctions.has(n.key)||n.x<x0+3||n.z<z0+3||n.x>x0+chunk-3||n.z>z0+chunk-3)continue;junctions.add(n.key);if(hash(n.x,n.z,91)>.40||props.filter(p=>p.kind==='signal').length>=4)continue;for(const side of [-1,1]){const d=r.width/2+1.25,x=n.x-r.dz*d*side+r.dx*.85,z=n.z+r.dx*d*side+r.dz*.85;if(clear(x,z,.42)&&!near(x,z,1.5)){props.push({x,z,yaw:Math.atan2(-r.dx,-r.dz),kind:'signal',radius:.36,seed:hash(n.x,n.z,91),nodeX:n.x,nodeZ:n.z,location:nearest(n.x,n.z).name});break}}}}
+ yield;const junctions=new Set();for(const r of roads){if(++work%48===0)yield;if(!r.major||r.tunnel||r.bridge)continue;for(const n of [r.a,r.b]){if((n.edges?.length||0)<3||junctions.has(n.key)||n.x<x0+3||n.z<z0+3||n.x>x0+chunk-3||n.z>z0+chunk-3)continue;junctions.add(n.key);if(hash(n.x,n.z,91)>.40||props.filter(p=>p.kind==='signal').length>=4)continue;for(const side of [-1,1]){const d=r.width/2+1.25,x=n.x-r.dz*d*side+r.dx*.85,z=n.z+r.dx*d*side+r.dz*.85;if(clear(x,z,.42)&&!near(x,z,1.5)){props.push({x,z,yaw:Math.atan2(-r.dx,-r.dz),kind:'signal',radius:.36,seed:hash(n.x,n.z,91),nodeX:n.x,nodeZ:n.z,location:nearest(n.x,n.z).name});break}}}}
  const infrastructure=['trashbin','handpump','cooler','bicycle','charpai','brickpile','drain','barrier','cone','shrine','stools','cctv','directions','transformer','poster','busShelter','laundry','snacks','leafPile','waterTank','dish','bucket','lpg','garbage'];
  for(const c of candidates){if(props.length>=Math.min(26,wanted*2+6))break;if(near(c.x,c.z,1.75))continue;
   const kind=infrastructure[Math.floor(hash(c.x,c.z,23)*infrastructure.length)],{road,side,h,...site}=c;
@@ -78,10 +78,11 @@ function makePlan({i,j,chunk=160,roads,clear,biome,nearest,cover,limit=12}){
  }
  return {vendors,props,patches}
 }
+function makePlan(args){const g=planSteps(args);let r;do{r=g.next()}while(!r.done);return r.value}
 function newJob(site,destination){if(!site||!destination||site.place===destination.id)return null;return {from:site.id,to:destination.id,fromName:site.location,destination:destination.name,reward:Math.round(clamp(25+Math.hypot(site.x-destination.x,site.z-destination.z)*.22,45,150)),kind:'shop-delivery'}}
 function validJob(job,places){return job&&typeof job.from==='string'&&job.kind==='shop-delivery'&&places[job.to]&&Number.isInteger(job.reward)&&job.reward>=45&&job.reward<=150}
 function buy(wallet,price){return Number.isFinite(wallet)&&Number.isInteger(price)&&price>=0&&wallet>=price?wallet-price:null}
 function fare(distance){return Math.round(clamp(15+distance*.13,15,110))}
 function signal(minutes,id=0){return Math.floor((minutes*60+id*7)/24)%3!==0?'green':'red'}
-window.GKPStreet={catalog,types:C,hash,district,isOpen,crowd,quote,makePlan,newJob,validJob,buy,fare,signal};
+window.GKPStreet={catalog,types:C,hash,district,isOpen,crowd,quote,makePlan,planSteps,newJob,validJob,buy,fare,signal};
 })();

@@ -32,8 +32,8 @@ function create({buildings=[],cover=[],rails=[],ways=[],pois=[],roadNear,bounds,
  }walk+=len}
  }
  const animalByBiome={market:['dog','pigeon','rat','pigeon','cow','pig','sparrow'],residential:['dog','cat','pigeon','cat','sparrow','rat','goat'],park:['pigeon','dog','squirrel','sparrow','cat','crow'],woodland:['pigeon','crow','monkey','squirrel','sparrow'],farm:['cow','buffalo','goat','pig','crow','dog'],shore:['pigeon','crow','sparrow','goat','dog'],open:['cow','buffalo','goat','pig','dog','crow']};
- function plan(i,j,lod=1){const x0=i*chunk,z0=j*chunk,props=[],animals=[],spans=utility.at(x0+.5,z0+.5),step=lod===0?12:lod===1?9:7.5,cap=lod===0?70:lod===1?150:235;
- const occupied=[],points=[];for(let x=x0+step/2;x<x0+chunk;x+=step)for(let z=z0+step/2;z<z0+chunk;z+=step)points.push([x,z]);points.sort((a,b)=>hash(a[0],a[1],81)-hash(b[0],b[1],81));for(const [x,z] of points){const a=x+(hash(x,z,1)-.5)*step*.75,b=z+(hash(x,z,2)-.5)*step*.75,r=hash(a,b,3);if(!clear(a,b,.4))continue;const zone=biome(a,b),d=roadNear(a,b).d;let kind;
+ function* planSteps(i,j,lod=1){let work=0;const x0=i*chunk,z0=j*chunk,props=[],animals=[],spans=utility.at(x0+.5,z0+.5),step=lod===0?12:lod===1?9:7.5,cap=lod===0?70:lod===1?150:235;
+ const occupied=[],points=[];for(let x=x0+step/2;x<x0+chunk;x+=step)for(let z=z0+step/2;z<z0+chunk;z+=step)points.push([x,z]);points.sort((a,b)=>hash(a[0],a[1],81)-hash(b[0],b[1],81));for(const [x,z] of points){if(++work%18===0)yield;const a=x+(hash(x,z,1)-.5)*step*.75,b=z+(hash(x,z,2)-.5)*step*.75,r=hash(a,b,3);if(!clear(a,b,.4))continue;const zone=biome(a,b),d=roadNear(a,b).d;let kind;
  if(zone==='market'&&d<6){kind=r<.22?'stall':r<.45?'bin':r<.62?'crate':r<.80?'planter':'grass'}
  else if(zone==='residential'){kind=r<.24?'tree':r<.4?'shrub':r<.52&&d<8?'wall':r<.65?'planter':'grass'}
  else if(zone==='park'){kind=r<.19?'tree':r<.30?'bench':r<.56?'shrub':'grass'}
@@ -46,12 +46,13 @@ function create({buildings=[],cover=[],rails=[],ways=[],pois=[],roadNear,bounds,
  }
  // A stable independent spawn grid keeps habitat/species stable across graphics LODs.
  for(let x=x0+6;x<x0+chunk;x+=12)for(let z=z0+6;z<z0+chunk;z+=12){
- const a=x+(hash(x,z,11)-.5)*9,b=z+(hash(x,z,12)-.5)*9;if(hash(x,z,13)>.30||!clear(a,b,.65))continue;
+ if(++work%24===0)yield;const a=x+(hash(x,z,11)-.5)*9,b=z+(hash(x,z,12)-.5)*9;if(hash(x,z,13)>.30||!clear(a,b,.65))continue;
  const zone=biome(a,b),species=animalByBiome[zone];animals.push({id:i+','+j+':'+x+':'+z,x:a,z:b,species:species[Math.floor(hash(a,b,11)*species.length)],phase:hash(a,b,12)*TAU,zone});
  }
  animals.sort((a,b)=>hash(a.x,a.z,16)-hash(b.x,b.z,16));animals.length=Math.min(animals.length,24);
  return{props,animals,spans}}
- return{clear,biome,plan,spanCount,buildingCount:buildings.length};
+ function plan(i,j,lod=1){const g=planSteps(i,j,lod);let r;do{r=g.next()}while(!r.done);return r.value}
+ return{clear,planSteps,structureBlocked:(x,z,r=.2)=>[...structures.around(x,z,r)].some(b=>nearPoly(x,z,b,r)),biome,plan,spanCount,buildingCount:buildings.length};
 }
 function advance(a,dt,player,clear,context={}){
  const bird=['pigeon','crow','sparrow'].includes(a.species),large=['cow','buffalo'].includes(a.species);
