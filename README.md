@@ -1,4 +1,4 @@
-# Gorakhpur Unleashed — v5
+# Gorakhpur Unleashed — v10
 Original browser open-world game inspired by Gorakhpur, not an official Grand Theft Auto title. The city is stylized, with a compressed 1:5 world covering public geographic anchors in an approximately 8 km radius around Mohaddipur. It is not a survey-accurate map.
 
 ## Play and install
@@ -84,3 +84,12 @@ Further work: authorized reference photos, surveys and models are needed for exa
 - Six original animal silhouettes (dog, cat, rat, pigeon, crow, cow) use shared pose meshes, local movement and proximity reactions; birds take flight near players. Wildlife density is graphics-preset dependent, with no wildlife simulation in CPU fallback. These are simulated ecosystems, not surveys of real animal or infrastructure locations.
 - The map draws real footprint outlines at detail zoom and real landcover polygons. Public map landmark selections show licensed, locally bundled real-world reference photos for Gorakhnath Mandir and Gorakhpur Junction. Roof details are photograph-inspired approximations constrained to mapped roofs, not photogrammetry. See `dist/assets/ATTRIBUTION.txt`.
 - Offline ZIP includes the new renderer module and photos. Private personal avatar is not included in Git or offline packaging.
+
+
+## V10 — Indian street life (29 December 2026)
+- 15 CC0 GLBs from Mint, Poly Haven, Kenney and Quaternius, converted with original texture maps (256px budget), mesh simplification, and baked cow/dog pose animations. See `dist/assets/ATTRIBUTION.txt` for source-by-source attribution and excluded sources.
+- 18 original vendor categories with fictional menus, schedules, prices and Hindi/Bhojpuri lines; plus electric rickshaw hire. Press V (or STREET on mobile) near a vendor, repair stall or animal. E remains the general interaction key. Buy, bargain, service vehicles, accept delivery missions and take rides along the mapped road network. Story cash/rewards are local, independent of authenticated phone balances.
+- Deterministic roadway-relative placements, clearance against building polygons, rail and water, neighbourhood-specific vendors, crowd and rain schedules, signal-controlled traffic, speed humps, storefront lights, street furniture. Twelve animal types use local movement, feeding, sleeping and threat reactions. Cow/dog use sampled animated CC0 poses; pig uses a licensed stationary model and other wildlife uses original approximations. This is not photorealistic skeletal simulation.
+- Uses the retained 28 Dec 2026 OSM snapshot and Google Open Buildings 2023 footprints, not Google Maps imagery. Mohaddipur, Civil Lines, Golghar, station and public landmark anchors are sourced from the map; Kauwa Bagh and Padleganj anchor placements are approximate. Individual vendors, signals, infrastructure and street props are generated, not field-verified.
+- Low/Medium/High/Ultra and adjustable pedestrian, vehicle, wildlife and prop density; chunk culling, capped street model counts and lazy GLB loading. WebGL PBR-style existing renderer with software fallback, not WebGPU; no KTX2 loader. Full physical HDRI, exact building facades, interiors, photorealistic wildlife and real-device FPS remain unverified.
+- License and asset checks, layout clearances, mapped routing, interaction logic and mocked WebGL scene tests: `npm test`. Mock renderer timings are CPU test measurements, not real GPU FPS. No credentials or private player avatar in Git or the public download.

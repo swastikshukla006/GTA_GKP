@@ -31,7 +31,7 @@ function create({buildings=[],cover=[],rails=[],ways=[],pois=[],roadNear,bounds,
  prev=p;
  }walk+=len}
  }
- const animalByBiome={market:['dog','pigeon','rat','pigeon'],residential:['dog','cat','pigeon','cat'],park:['pigeon','dog','pigeon','cat'],woodland:['pigeon','crow','cat'],farm:['cow','crow','dog'],shore:['pigeon','crow','dog'],open:['cow','dog','crow']};
+ const animalByBiome={market:['dog','pigeon','rat','pigeon','cow','pig','sparrow'],residential:['dog','cat','pigeon','cat','sparrow','rat','goat'],park:['pigeon','dog','squirrel','sparrow','cat','crow'],woodland:['pigeon','crow','monkey','squirrel','sparrow'],farm:['cow','buffalo','goat','pig','crow','dog'],shore:['pigeon','crow','sparrow','goat','dog'],open:['cow','buffalo','goat','pig','dog','crow']};
  function plan(i,j,lod=1){const x0=i*chunk,z0=j*chunk,props=[],animals=[],spans=utility.at(x0+.5,z0+.5),step=lod===0?12:lod===1?9:7.5,cap=lod===0?70:lod===1?150:235;
  const occupied=[],points=[];for(let x=x0+step/2;x<x0+chunk;x+=step)for(let z=z0+step/2;z<z0+chunk;z+=step)points.push([x,z]);points.sort((a,b)=>hash(a[0],a[1],81)-hash(b[0],b[1],81));for(const [x,z] of points){const a=x+(hash(x,z,1)-.5)*step*.75,b=z+(hash(x,z,2)-.5)*step*.75,r=hash(a,b,3);if(!clear(a,b,.4))continue;const zone=biome(a,b),d=roadNear(a,b).d;let kind;
  if(zone==='market'&&d<6){kind=r<.22?'stall':r<.45?'bin':r<.62?'crate':r<.80?'planter':'grass'}
@@ -53,7 +53,18 @@ function create({buildings=[],cover=[],rails=[],ways=[],pois=[],roadNear,bounds,
  return{props,animals,spans}}
  return{clear,biome,plan,spanCount,buildingCount:buildings.length};
 }
-function advance(a,dt,player,clear){const bird=a.species==='pigeon'||a.species==='crow',distance=Math.hypot(a.x-player.x,a.z-player.z),scared=distance<(bird?5:a.species==='cow'?1.5:3.2);a.flying=bird&&(scared||a.flying&&a.flight>0);a.flight=scared&&bird?2.5:Math.max(0,(a.flight||0)-dt);const dx=a.x-player.x,dz=a.z-player.z;
- let theta=scared?Math.atan2(dx,dz):a.phase+Math.sin(a.clock*.19+a.phase)*1.8;const fromHome=Math.hypot(a.x-a.homeX,a.z-a.homeZ);if(fromHome>8)theta=Math.atan2(a.homeX-a.x,a.homeZ-a.z);const pace=(scared||a.flying?2.2:Math.sin(a.clock*.7+a.phase)>.1?.55:0)*(a.species==='rat'?1.5:a.species==='cow'?.55:1);a.clock+=dt;a.yaw=theta;for(const angle of [theta,theta+1.5,theta-1.5]){const x=a.x+Math.sin(angle)*pace*dt,z=a.z+Math.cos(angle)*pace*dt;if(clear(x,z,.25)){a.x=x;a.z=z;a.yaw=angle;break}}a.height=clamp((a.height||0)+(a.flying?dt*1.8:-dt*1.6),0,2.8);return pace}
+function advance(a,dt,player,clear,context={}){
+ const bird=['pigeon','crow','sparrow'].includes(a.species),large=['cow','buffalo'].includes(a.species);
+ const distance=Math.hypot(a.x-player.x,a.z-player.z),danger=(context.vehicles||[]).find(v=>Math.abs(v.speed||0)>1.4&&Math.hypot(v.x-a.x,v.z-a.z)<4.5),scared=!!danger||distance<(bird?5:large?1.5:3.2);
+ const h=(context.time??720)/60,night=h<5||h>=22;
+ let state=scared?'avoid':a.interactUntil>a.clock?'observe':night&&!bird&&a.species!=='rat'?'sleep':Math.sin(a.clock*.21+a.phase)>.6?'eat':Math.sin(a.clock*.37+a.phase)<-.55?'search':'walk';
+ if(context.rain>.8&&!scared&&!bird)state='sleep';if(a.species==='rat'&&night&&!scared)state='search';
+ a.state=state;a.flying=bird&&(scared||a.flying&&a.flight>0);a.flight=scared&&bird?2.5:Math.max(0,(a.flight||0)-dt);
+ const threat=danger||player,dx=a.x-threat.x,dz=a.z-threat.z;
+ let theta=scared?Math.atan2(dx,dz):a.phase+Math.sin(a.clock*.19+a.phase)*1.8;const fromHome=Math.hypot(a.x-a.homeX,a.z-a.homeZ);if(fromHome>8&&!scared)theta=Math.atan2(a.homeX-a.x,a.homeZ-a.z);
+ const pace=(scared||a.flying?2.2:state==='walk'?.55:state==='search'?.34:0)*(a.species==='rat'||a.species==='squirrel'?1.5:large?.55:1);a.clock+=dt;a.yaw=theta;
+ for(const angle of [theta,theta+1.5,theta-1.5]){const x=a.x+Math.sin(angle)*pace*dt,z=a.z+Math.cos(angle)*pace*dt;if(clear(x,z,.25)){a.x=x;a.z=z;a.yaw=angle;break}}
+ a.height=clamp((a.height||0)+(a.flying?dt*1.8:-dt*1.6),0,2.8);return pace
+}
 window.GKPEcosystem={create,advance,hash};
 })();

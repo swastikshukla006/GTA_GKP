@@ -119,3 +119,51 @@ V9 real-world landmark reference photographs (resized and converted to WebP; cap
   https://creativecommons.org/licenses/by-sa/3.0/
 The converted reference photographs retain their respective CC BY-SA licenses. The in-game geometry is original and approximate.
 V9 wildlife, vegetation, scenery and connected utility-pole models: original procedural geometry; simulated locations based on mapped footprints/land use rather than surveyed assets.
+
+VERSION 10 — INDIAN STREET LIFE
+The following new GLBs are distributed under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/
+All converted by scripts/convert_street_assets.py: baked transforms, simplified
+meshes, resized source textures and optimized glTF binary storage. The cow and
+dog include sampled walk, eat and idle poses from the original animated rigs.
+
+Mint (mintdotgg), official free CC0 model pages / original downloads:
+- street_chai.glb: https://mint.gg/free-3d-models/indian-tea-stall
+- street_cart.glb: https://mint.gg/free-3d-models/indian-street-food-cart
+- street_market.glb: https://mint.gg/free-3d-models/wooden-market-stall
+- street_erickshaw.glb: https://mint.gg/free-3d-models/electric-rickshaw
+- street_kirana.glb: https://mint.gg/free-3d-models/indian-kirana-grocery-shop
+- street_manhole.glb: https://mint.gg/free-3d-models/water-manhole-cover
+- street_trashbin.glb: https://mint.gg/free-3d-models/wheeled-trash-bin
+Collection repository: https://github.com/mintdotgg/free-3d-models
+Reviewed 2026-12-29, commit 8de959d25eff77ed541661aaa20446ff97e9f570.
+
+Poly Haven (CC0), original assets:
+- street_pot.glb: https://polyhaven.com/a/pot_enamel_01
+- street_tea_set.glb: https://polyhaven.com/a/tea_set_01
+- street_diya.glb: https://polyhaven.com/a/brass_diya_lantern
+Kenney (CC0), City Kit Roads: https://kenney.nl/assets/city-kit-roads
+- street_barrier.glb: construction_barrier
+- street_cone.glb: construction_cone
+Quaternius (CC0):
+- street_cow.glb: cow
+- street_dog.glb: shiba_inu
+  https://quaternius.com/packs/ultimateanimatedanimals.html
+- street_pig.glb: pig (Farm Animals pack)
+  https://quaternius.com/
+The eight Poly Haven, Kenney and Quaternius source GLBs were obtained from
+https://github.com/Papyszoo/CC0-Public-Domain-Models
+using their respective polyhaven-food-kitchenware, polyhaven-urban-street,
+kenney-city-kit-roads, quaternius-ultimateanimatedanimals and
+quaternius-farmanimal pack directories and CC0 pack manifests.
+All 15 assets and original creators are credited here even though CC0 does
+not require attribution. Original RoadwayVR assets retain existing CC-BY credit.
+
+Other sources reviewed, not bundled: the Itch Indian Street Free Sampler
+prohibits redistribution of its files; the supplied individual Sketchfab
+models' download/redistribution terms could not be verified; PSX Animals
+license/download was not confirmed; tevy's separate compressed asset delivery
+is not supported by the current GLB loader. No bypasses were used. Existing
+RoadwayVR models remain. All new vendor variants, food meshes, furniture,
+non-imported animals, signage, business schedules and prices are original
+simulated details, not surveyed real-world objects or business claims.

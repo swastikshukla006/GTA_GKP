@@ -1,0 +1,201 @@
+{
+  "chai": {
+    "file": "street_chai.glb",
+    "size": [
+      1.7949,
+      1.9006,
+      1.3829
+    ],
+    "triangles": 3800,
+    "bytes": 378580,
+    "poses": []
+  },
+  "cart": {
+    "file": "street_cart.glb",
+    "size": [
+      0.9757,
+      1.9062,
+      1.2941
+    ],
+    "triangles": 3499,
+    "bytes": 374000,
+    "poses": []
+  },
+  "market": {
+    "file": "street_market.glb",
+    "size": [
+      1.6487,
+      1.8927,
+      1.6373
+    ],
+    "triangles": 3199,
+    "bytes": 339652,
+    "poses": []
+  },
+  "erickshaw": {
+    "file": "street_erickshaw.glb",
+    "size": [
+      0.8606,
+      1.4438,
+      1.8934
+    ],
+    "triangles": 4200,
+    "bytes": 409540,
+    "poses": []
+  },
+  "kirana": {
+    "file": "street_kirana.glb",
+    "size": [
+      1.8959,
+      1.8478,
+      1.7234
+    ],
+    "triangles": 3299,
+    "bytes": 328296,
+    "poses": []
+  },
+  "manhole": {
+    "file": "street_manhole.glb",
+    "size": [
+      0.6908,
+      0.0676,
+      0.6908
+    ],
+    "triangles": 848,
+    "bytes": 327112,
+    "poses": []
+  },
+  "trashbin": {
+    "file": "street_trashbin.glb",
+    "size": [
+      1.1465,
+      1.9047,
+      1.3091
+    ],
+    "triangles": 1400,
+    "bytes": 165884,
+    "poses": []
+  },
+  "pot": {
+    "file": "street_pot.glb",
+    "size": [
+      0.2629,
+      0.1783,
+      0.1805
+    ],
+    "triangles": 899,
+    "bytes": 228816,
+    "poses": []
+  },
+  "tea_set": {
+    "file": "street_tea_set.glb",
+    "size": [
+      0.9185,
+      0.165,
+      0.4839
+    ],
+    "triangles": 1895,
+    "bytes": 266148,
+    "poses": []
+  },
+  "diya": {
+    "file": "street_diya.glb",
+    "size": [
+      0.123,
+      0.3808,
+      0.123
+    ],
+    "triangles": 1200,
+    "bytes": 339544,
+    "poses": []
+  },
+  "barrier": {
+    "file": "street_barrier.glb",
+    "size": [
+      0.105,
+      0.1187,
+      0.225
+    ],
+    "triangles": 60,
+    "bytes": 7684,
+    "poses": []
+  },
+  "cone": {
+    "file": "street_cone.glb",
+    "size": [
+      0.075,
+      0.0938,
+      0.075
+    ],
+    "triangles": 66,
+    "bytes": 7960,
+    "poses": []
+  },
+  "pig": {
+    "file": "street_pig.glb",
+    "size": [
+      3.3036,
+      4.575,
+      9.7705
+    ],
+    "triangles": 562,
+    "bytes": 51428,
+    "poses": []
+  },
+  "cow": {
+    "file": "street_cow.glb",
+    "size": [
+      2.3122,
+      5.5312,
+      8.067
+    ],
+    "triangles": 10240,
+    "bytes": 938496,
+    "poses": [
+      "pose_walk0_0",
+      "pose_walk0_1",
+      "pose_walk1_0",
+      "pose_walk1_1",
+      "pose_walk2_0",
+      "pose_walk2_1",
+      "pose_walk3_0",
+      "pose_walk3_1",
+      "pose_eat0_0",
+      "pose_eat0_1",
+      "pose_eat1_0",
+      "pose_eat1_1",
+      "pose_idle0_0",
+      "pose_idle0_1",
+      "pose_idle1_0",
+      "pose_idle1_1"
+    ]
+  },
+  "dog": {
+    "file": "street_dog.glb",
+    "size": [
+      1.9021,
+      4.0909,
+      4.1619
+    ],
+    "triangles": 10240,
+    "bytes": 928680,
+    "poses": [
+      "pose_walk0_0",
+      "pose_walk0_1",
+      "pose_walk1_0",
+      "pose_walk1_1",
+      "pose_walk2_0",
+      "pose_walk2_1",
+      "pose_walk3_0",
+      "pose_walk3_1",
+      "pose_eat0_0",
+      "pose_eat0_1",
+      "pose_eat1_0",
+      "pose_eat1_1",
+      "pose_idle0_0",
+      "pose_idle0_1",
+      "pose_idle1_0",
+      "pose_idle1_1"
+    ]
+  }
+}
