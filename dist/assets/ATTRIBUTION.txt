@@ -109,3 +109,13 @@ https://commons.wikimedia.org/wiki/File:Front_gate_of_Gorakhpur_Junction_railway
 (SM7, photograph not bundled or used as texture). No proprietary Google Maps
 imagery was used. The city ambience is an original AI-generated sound effect,
 edited into a crossfaded, volume-adjusted loop; it is not a field recording.
+
+V9 real-world landmark reference photographs (resized and converted to WebP; captions link to originals):
+- Gorakhnath mandir in Gorakhpur.jpg — Genysis9125 — CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Gorakhnath_mandir_in_Gorakhpur.jpg
+  https://creativecommons.org/licenses/by-sa/4.0/
+- Gorakhpur Junction Railway Station.jpg — Mahendra3006 — CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:Gorakhpur_Junction_Railway_Station.jpg
+  https://creativecommons.org/licenses/by-sa/3.0/
+The converted reference photographs retain their respective CC BY-SA licenses. The in-game geometry is original and approximate.
+V9 wildlife, vegetation, scenery and connected utility-pole models: original procedural geometry; simulated locations based on mapped footprints/land use rather than surveyed assets.

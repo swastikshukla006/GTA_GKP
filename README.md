@@ -76,3 +76,11 @@ Map conversion: prepare an OSM GeoPackage of the 8 km region, using GDAL's OSM d
 - Tests cover the exact curated footprint keys, material atlas channels, LOD geometry, both map modes, routes, scene startup and shop interaction. Real GLSL ES shader compile/link was also checked with Mesa llvmpipe. A live browser visual inspection and measured FPS on the owner's physical GPU are still required.
 
 Further work: authorized reference photos, surveys and models are needed for exact façades, interiors, architectural dimensions and terrain. Modelled geometry, signage and simulated traffic are not a photographic digital twin or live geographic service.
+
+## v9 — Living City (29 December 2026)
+
+- Geographic vegetation and neighbourhood ecology are generated deterministically from all mapped building polygons, roads, railways and water/landcover. No additional invented building footprints. Market, residential, park, forest, agricultural, lakeside and open-land environments use different species and scenery.
+- Vegetation, planters, benches, market stalls, crates, bins and walls use original 3D geometry with chunk/LOD budgets. Utility poles are placed along mapped road ways only in clear areas; sagging lines connect paired poles and omit obstructed spans.
+- Six original animal silhouettes (dog, cat, rat, pigeon, crow, cow) use shared pose meshes, local movement and proximity reactions; birds take flight near players. Wildlife density is graphics-preset dependent, with no wildlife simulation in CPU fallback. These are simulated ecosystems, not surveys of real animal or infrastructure locations.
+- The map draws real footprint outlines at detail zoom and real landcover polygons. Public map landmark selections show licensed, locally bundled real-world reference photos for Gorakhnath Mandir and Gorakhpur Junction. Roof details are photograph-inspired approximations constrained to mapped roofs, not photogrammetry. See `dist/assets/ATTRIBUTION.txt`.
+- Offline ZIP includes the new renderer module and photos. Private personal avatar is not included in Git or offline packaging.

@@ -13,7 +13,7 @@ const styles={
  hospital:{wall:3,trim:0,roof:6,glass:4,color:[1,1,.99]},
  campus:{wall:2,trim:1,roof:6,glass:4,color:[.95,.91,.85]},
  heritage:{wall:1,trim:2,roof:6,glass:4,color:[1,.86,.68]},
- temple:{wall:7,trim:1,roof:7,glass:4,color:[1,.89,.72]},
+ temple:{wall:7,trim:3,roof:7,glass:4,color:[1.08,1.10,1.12]},
  planetarium:{wall:3,trim:7,roof:7,glass:4,color:[.9,.94,1]},
  terminal:{wall:3,trim:7,roof:6,glass:4,color:[.91,.94,.96]}
 };
