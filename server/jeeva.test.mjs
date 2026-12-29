@@ -31,3 +31,5 @@ test('invalid saves are sanitized, character identity requires fictional age 10â
 test('invitation expires only in game time',()=>{
  const s=J.create({places});const id=s.chooseCitizen(places.moh);s.meet(id);s.talk(id,'hello');advance(s,5);s.talk(id,'hobby');s.talk(id,'friend');assert.ok(s.offer(id));s.tick(100000,'rain',true);assert.equal(s.invitation().status,'offered');advance(s,241);assert.equal(s.invitation().status,'expired');assert.equal(s.inviteAction('accept'),false);
 });
+
+test('explicit story restart clears wallet and prior mission-award lock without deleting the profile',()=>{const s=J.create({places,legacyCash:100});assert.ok(s.transaction(250,'Mission','mission:0'));assert.equal(s.transaction(250,'Duplicate','mission:0'),false);assert.ok(s.profile({name:'Test resident',age:18,home:'moh'}));s.resetStoryLedger();assert.equal(s.balance(),0);assert.equal(s.dashboard().profile.name,'Test resident');assert.equal(s.dashboard().ledger.entries.length,0);assert.ok(s.transaction(250,'New journey','mission:0'));assert.equal(s.balance(),250);});

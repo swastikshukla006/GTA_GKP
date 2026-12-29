@@ -1,0 +1,22 @@
+[
+  {
+    "trigger": "greeting",
+    "subtitle": "अरे भाई, कैसे हो? गोरखपुर में तुम्हारा स्वागत है।",
+    "mp3": "greeting.mp3"
+  },
+  {
+    "trigger": "slow_driver",
+    "subtitle": "इतना धीरे क्यों चला रहे हो? हमें आज ही पहुँचना है।",
+    "mp3": "slow_driver.mp3"
+  },
+  {
+    "trigger": "tea_break",
+    "subtitle": "पहले एक कप चाय पी लेते हैं। फिर काम की बात करेंगे।",
+    "mp3": "tea_break.mp3"
+  },
+  {
+    "trigger": "mission_success",
+    "subtitle": "बहुत बढ़िया! तुमने तो कमाल कर दिया। अब घर चलें?",
+    "mp3": "mission_success.mp3"
+  }
+]
