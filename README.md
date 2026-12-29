@@ -53,3 +53,14 @@ Mapped buildings preserve their footprint geometry with additional estimated faÃ
 See [complete asset attribution](dist/assets/ATTRIBUTION.txt), including CC-BY source notices, MIT license, CC0 source metadata and excluded repositories. RoadwayVR CC-BY version is unspecified by their README; authorship and adaptation are credited directly. Mint and Tevy external catalogs were reviewed but not bundled. The real 8 km OpenStreetMap extract is still loaded/imported on demand, not packaged, and no imagery or proprietary 3D city data is scraped. Buildings, landmarks and terrain are not surveyed photorealistic replicas. The private player model remains excluded from the public repository and offline download.
 
 Verification: `npm test` checks the nine GLB files, texture references, asset budgets, map conversion, API security utilities, and a mocked browser/GPU gameplay/render smoke test; `npm run build` verifies the deployment layout. The shader sources were independently compiled and linked using Mesa OpenGL ES, including the instanced shader variant. A real hardware/browser FPS benchmark remains required.
+
+## v7 â€” Real City and GKP OS
+
+- Bundled geographic snapshot now loads automatically, including in the offline ZIP. No external map request is needed to start.
+- OSM road/rail snapshot dated 2026-12-28T21:21:02Z (Geofabrik Central Zone); open Google Research Open Buildings 2023 building-footprint parts, modeled heights, mapped water/land cover and crossings. See `dist/assets/world/manifest.json` for exact counts and `dist/assets/ATTRIBUTION.txt` for licensing.
+- A* road-network routing respects mapped one-way direction for vehicles; routes snap to real mapped streets and no fictional connector is inserted. Disconnected routes are reported, not drawn as straight routes.
+- GKP OS uses the supplied branding and 14 app icons, persistent dark/light/system theme, location and virtual-wallet widgets, and additional repeatable NPC delivery requests. All shared balances/account actions stay server-side.
+- Simulated left-hand traffic, more pedestrians, roadside vendors, trees, rooftop details, and Hindi conversations. Models and PBR rendering from v6 remain available. Use Low or Medium for integrated GPUs.
+- The map is a 1:5 compressed playable adaptation, not a real-world navigation system. Google Open Buildings 2023 estimates are not live observations; facades, street furniture, heights and traffic are not photographic or surveyed. No private Google Maps data was downloaded.
+
+Map conversion: prepare an OSM GeoPackage of the 8 km region, using GDAL's OSM driver with access, one-way, width, bridge and railway tags; supply the authorized z13 Open Buildings tiles named x-y.pbf in a directory. Run `python scripts/bundle_world.py local.gpkg tiles dist/assets/world --date <OSM replication timestamp>`. The resulting compressed geographic database is offered under ODbL 1.0.
