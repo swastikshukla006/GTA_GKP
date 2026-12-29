@@ -18,7 +18,7 @@ const styles={
  terminal:{wall:3,trim:7,roof:6,glass:4,color:[.91,.94,.96]}
 };
 const palette=[[.95,.94,.88],[.83,.9,.9],[.98,.83,.68],[.88,.92,.81],[.86,.82,.77],[.95,.9,.94]];
-const key=p=>p[0].x.toFixed(2)+','+p[0].z.toFixed(2)+'|'+p.length;
+const key=p=>{const s=window.GU_GEO?.meta?.runtimeScale===1?window.GU_GEO.meta.sourceScale:1;return (p[0].x/s).toFixed(2)+','+(p[0].z/s).toFixed(2)+'|'+p.length};
 function hash(x,z){let n=Math.imul(Math.round(x*100),73856093)^Math.imul(Math.round(z*100),19349663);n=Math.imul(n^(n>>>16),0x45d9f3b);return (n>>>0)/4294967296}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 function info(b,near,priority){

@@ -1,0 +1,1885 @@
+{
+  "version": 1,
+  "catalog": [
+    {
+      "id": "indian-apartment-building",
+      "name": "Indian Apartment Building",
+      "category": "buildings",
+      "source": "https://mint.gg/free-3d-models/indian-apartment-building",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 575244,
+          "triangles": 10960,
+          "sha256": "1ee8820aa09769a22eea5b408ae17f64d6f53fa3951ce14fcd3c72a08e3ae2a7"
+        },
+        {
+          "lod": 1,
+          "bytes": 151144,
+          "triangles": 3268,
+          "sha256": "9c7e56e3b8641a141608e35d01fedd65d21957bc561eb40c4491e36dd997555d"
+        },
+        {
+          "lod": 2,
+          "bytes": 48536,
+          "triangles": 897,
+          "sha256": "dbc8b620409f6b5bb3a64670d939e09416a7b95e8cdec664101f4e60919bfa3c"
+        }
+      ],
+      "imported": [
+        "library_indian_apartment_building_l1.glb",
+        "library_indian_apartment_building_l2.glb"
+      ]
+    },
+    {
+      "id": "indian-house",
+      "name": "Indian House",
+      "category": "buildings",
+      "source": "https://mint.gg/free-3d-models/indian-house",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 549356,
+          "triangles": 11124,
+          "sha256": "01a457ea5736d82fe3e2b8c07b9cbaf2a0aa8d0b8d7f055038bf1b8becb106e4"
+        },
+        {
+          "lod": 1,
+          "bytes": 137196,
+          "triangles": 3397,
+          "sha256": "7e664c1834f9ff3f4f0f9c7e341e18a6aff825f950969e091d6ce6cff70ceaba"
+        },
+        {
+          "lod": 2,
+          "bytes": 46440,
+          "triangles": 1030,
+          "sha256": "68734bdf478f808daf6e33d2664316dbd630316db3b2b5d37e54f046828e034f"
+        }
+      ],
+      "imported": [
+        "library_indian_house_l1.glb",
+        "library_indian_house_l2.glb"
+      ]
+    },
+    {
+      "id": "indian-village-house",
+      "name": "Indian Village House",
+      "category": "buildings",
+      "source": "https://mint.gg/free-3d-models/indian-village-house",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 594732,
+          "triangles": 11378,
+          "sha256": "9d9af2d8d8459cc919bb34f1961f9f0d5d1024aee74719859cab055dfcd83df3"
+        },
+        {
+          "lod": 1,
+          "bytes": 161584,
+          "triangles": 3486,
+          "sha256": "f3815d49fd090e9b2566389cc71d919e4c59b70c2c01c3671f6d7f8c2f9c54f6"
+        },
+        {
+          "lod": 2,
+          "bytes": 46476,
+          "triangles": 977,
+          "sha256": "14443aa817a15a5574ab5a8d5a03a7aec4d8fb8507155e92ec5285407272ae19"
+        }
+      ],
+      "imported": [
+        "library_indian_village_house_l1.glb",
+        "library_indian_village_house_l2.glb"
+      ]
+    },
+    {
+      "id": "indian-market-shop-row",
+      "name": "Indian Market Shop Row",
+      "category": "buildings",
+      "source": "https://mint.gg/free-3d-models/indian-market-shop-row",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 501920,
+          "triangles": 11332,
+          "sha256": "034b8fb6fc00a8e77e2fd38a314f6dc4ef7cefcf555c8914899468733f6d67f5"
+        },
+        {
+          "lod": 1,
+          "bytes": 129488,
+          "triangles": 3423,
+          "sha256": "e3c09083b2d893e7bd15bb97d1b4d0bb032dc2daf38e686adc74178319fbb4d2"
+        },
+        {
+          "lod": 2,
+          "bytes": 41088,
+          "triangles": 987,
+          "sha256": "9245f05798ad18eebf37ec280ab5037323aba0bc8e566149b9dce46a834c5291"
+        }
+      ],
+      "imported": [
+        "library_indian_market_shop_row_l1.glb",
+        "library_indian_market_shop_row_l2.glb"
+      ]
+    },
+    {
+      "id": "indian-kirana-grocery-shop",
+      "name": "Indian Kirana Grocery Shop",
+      "category": "buildings",
+      "source": "https://mint.gg/free-3d-models/indian-kirana-grocery-shop",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 422656,
+          "triangles": 11502,
+          "sha256": "e45b8f6cec5592ee127581c8351347c0c6489a39dcb9ec59e2ba3fe2c0c039fd"
+        },
+        {
+          "lod": 1,
+          "bytes": 122416,
+          "triangles": 3504,
+          "sha256": "ec2eb8522414094689312af4106be65b24123b95f31f21005164853c98554304"
+        },
+        {
+          "lod": 2,
+          "bytes": 41396,
+          "triangles": 1033,
+          "sha256": "2966eed7663e01ceda6b20281258e682ba9972eb7fe2b3851ead6f64261bcd75"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "barber-shop-building",
+      "name": "Barber Shop Building",
+      "category": "buildings",
+      "source": "https://mint.gg/free-3d-models/barber-shop-building",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 460608,
+          "triangles": 11204,
+          "sha256": "8d0949e31bbd029103d1f126bca217d7537a6722ea11a63f26d7dbca2a4c0839"
+        },
+        {
+          "lod": 1,
+          "bytes": 168004,
+          "triangles": 3476,
+          "sha256": "dceadada85e739d5591ae00e551855bf058d503d1c26cb5c4577b65ec3a5d456"
+        },
+        {
+          "lod": 2,
+          "bytes": 46520,
+          "triangles": 1040,
+          "sha256": "a2cca3ba3d82bbca3d52882a5a8711c5ebe7d8930cdbddbfd64f82290b33a3f4"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "pharmacy-store-building",
+      "name": "Pharmacy Store Building",
+      "category": "buildings",
+      "source": "https://mint.gg/free-3d-models/pharmacy-store-building",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 280192,
+          "triangles": 11094,
+          "sha256": "3b20e47e8d68ea69ccf40659c0c55ac68f63eea494f5b9b8839297fd2926872d"
+        },
+        {
+          "lod": 1,
+          "bytes": 113840,
+          "triangles": 3442,
+          "sha256": "e038eefff939fc4a76583350d179b04001bb699f46e14dacbf253be56ff539f7"
+        },
+        {
+          "lod": 2,
+          "bytes": 34420,
+          "triangles": 986,
+          "sha256": "0efa216743dec819b98979a9e8a159d2939f7d5f715c0e6c2bfa07fcd3298d15"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-bus-stand",
+      "name": "Indian Bus Stand",
+      "category": "buildings",
+      "source": "https://mint.gg/free-3d-models/indian-bus-stand",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 542808,
+          "triangles": 11418,
+          "sha256": "89a5c040249b1c881e001ad842ac879eb106347b87b7183e5a90919788cddcde"
+        },
+        {
+          "lod": 1,
+          "bytes": 138104,
+          "triangles": 3514,
+          "sha256": "f075654d0a74f41557e8f497f42e1589b0ee6b07a413c0d577cf2b1bb332c6b5"
+        },
+        {
+          "lod": 2,
+          "bytes": 42624,
+          "triangles": 1018,
+          "sha256": "1a76ef06aa112440b74a8315f9ad5da339407d2bfbaf4a56e6c21ab12e3de554"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-railway-station",
+      "name": "Indian Railway Station",
+      "category": "buildings",
+      "source": "https://mint.gg/free-3d-models/indian-railway-station",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 566796,
+          "triangles": 10988,
+          "sha256": "e5d69b3d660274867a9f367fad6ff54e2faf1926e93c2252b54a4f4107ca9b9e"
+        },
+        {
+          "lod": 1,
+          "bytes": 146480,
+          "triangles": 3350,
+          "sha256": "d7bd5f4e614df0be8b99fc1c55b21e55dac0946be84f28e1146334deec6d4ad3"
+        },
+        {
+          "lod": 2,
+          "bytes": 47296,
+          "triangles": 909,
+          "sha256": "52b822aa4de54c9dd4e709ac254637879318e6fd11158d8133ec5aca8dfe4616"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "street-newsstand-kiosk",
+      "name": "Street Newsstand Kiosk",
+      "category": "buildings",
+      "source": "https://mint.gg/free-3d-models/street-newsstand-kiosk",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 491044,
+          "triangles": 11484,
+          "sha256": "b0853fae6785504b239822eb928636b7e9cd710dfb31338a79e7e921870d5894"
+        },
+        {
+          "lod": 1,
+          "bytes": 135364,
+          "triangles": 3514,
+          "sha256": "b9b897a68c6b473a6e2e9f4d7316c5ccd640710c477a9d1efd6baa4d9d2d710f"
+        },
+        {
+          "lod": 2,
+          "bytes": 41228,
+          "triangles": 869,
+          "sha256": "4ed6772d364267905de6ae022c5e0bcede47cffd20d8aabebb1ec456534833b6"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "classic-indian-sedan-car",
+      "name": "Classic Indian Sedan Car",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/classic-indian-sedan-car",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 467468,
+          "triangles": 11468,
+          "sha256": "735eaa83930394203faf76970b2c8ab34d59a6814fddd322938bf19fd62c95b1"
+        },
+        {
+          "lod": 1,
+          "bytes": 180836,
+          "triangles": 3558,
+          "sha256": "b9229b4f1b8bf9ea1afd34360cb1ee45d86dc1720d128ee1361f784c1b6d66ad"
+        },
+        {
+          "lod": 2,
+          "bytes": 49876,
+          "triangles": 1072,
+          "sha256": "d59e8859bb1eab7594a2a01919af86c6348b00d0f3f5e0392027c9cb3a1ef3a4"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "blue-hatchback-car",
+      "name": "Blue Hatchback Car",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/blue-hatchback-car",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 430680,
+          "triangles": 11170,
+          "sha256": "915b04a5953af1d158670861d7a8e99d1936419fb0a1a167c666fc6d42673594"
+        },
+        {
+          "lod": 1,
+          "bytes": 163388,
+          "triangles": 3142,
+          "sha256": "dcf1f93540232c8b370237eec95fca4af479329079745bb9ac0fbc2b916cbf42"
+        },
+        {
+          "lod": 2,
+          "bytes": 45204,
+          "triangles": 1022,
+          "sha256": "90379e54eedf3bc8e8c16f2a1fd058bf65178f2271a7298dd001a2a6c25c519d"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "silver-sedan-car",
+      "name": "Silver Sedan Car",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/silver-sedan-car",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 494184,
+          "triangles": 11446,
+          "sha256": "ff580470b4b51bd67cde369cf4739c7991bf947d13283ff6d1c008c2d1c8f88d"
+        },
+        {
+          "lod": 1,
+          "bytes": 178008,
+          "triangles": 2944,
+          "sha256": "ae8b410d44a46bf0704a2a41aa90eecd189e7858250db47679ace8e1772f01d0"
+        },
+        {
+          "lod": 2,
+          "bytes": 49668,
+          "triangles": 1045,
+          "sha256": "3a21610eab2460315dc9d5d758e8d4585b584b267a101f8d4171b472aa1e7408"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "red-commuter-motorcycle",
+      "name": "Red Commuter Motorcycle",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/red-commuter-motorcycle",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 661472,
+          "triangles": 11344,
+          "sha256": "89696c01de852665498e9b773b63c7a5646eacf2156e41e2ef6c2093dc22a7d7"
+        },
+        {
+          "lod": 1,
+          "bytes": 185536,
+          "triangles": 3492,
+          "sha256": "e23920d63698b6c05c823f398ce127c593933f5833bc62d2e6b3aead89de358d"
+        },
+        {
+          "lod": 2,
+          "bytes": 55432,
+          "triangles": 1052,
+          "sha256": "fd3ebc5dd4664b5f5c14e4320ade7334de2b4a9c3b8acf41ac29822d4d99b783"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "modern-commuter-scooter",
+      "name": "Modern Commuter Scooter",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/modern-commuter-scooter",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 524304,
+          "triangles": 10602,
+          "sha256": "bad19578625e77a30f1ae2dddc164714958ab2813439a25a115aae951f7ddc03"
+        },
+        {
+          "lod": 1,
+          "bytes": 160168,
+          "triangles": 3282,
+          "sha256": "e77485b21f2414538ea0ea2aee4f3b618e1ad939e5dba8ccaf122ccb430d75ed"
+        },
+        {
+          "lod": 2,
+          "bytes": 51780,
+          "triangles": 988,
+          "sha256": "9d1cbac00aa1e3bc8b406cfc7f08df4f049dbc18af0403dba68b709f74a90353"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "black-cruiser-motorcycle",
+      "name": "Black Cruiser Motorcycle",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/black-cruiser-motorcycle",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 637208,
+          "triangles": 11032,
+          "sha256": "83085a1ba4c018110b308927c6719073ba24348840b945b70c8170544cc9edcb"
+        },
+        {
+          "lod": 1,
+          "bytes": 185216,
+          "triangles": 3363,
+          "sha256": "fd7eb8b19ee585ab08d50ce8730070de310ee131be6ff4d521851d19e5af73e4"
+        },
+        {
+          "lod": 2,
+          "bytes": 56152,
+          "triangles": 985,
+          "sha256": "1406f282c66203145d8f06b0fa7606a8bd0c2f55148ae06654f6c364a0ae732d"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "auto-rickshaw",
+      "name": "Auto Rickshaw",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/auto-rickshaw",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 489472,
+          "triangles": 11268,
+          "sha256": "3b9cc4beb29c914f88ce6117cfbb4984a98274b6feb7bd2528cc215a7969a369"
+        },
+        {
+          "lod": 1,
+          "bytes": 148964,
+          "triangles": 3426,
+          "sha256": "56992733b8725285f37f2e8791e7fb0eb285dbad3a2c32bcf064ba46ede8c33c"
+        },
+        {
+          "lod": 2,
+          "bytes": 48756,
+          "triangles": 932,
+          "sha256": "5574bc33d5e80be08a0b2528f43c84860fa183bd3c192e2ad13771afef116f7e"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "electric-rickshaw",
+      "name": "Electric Rickshaw",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/electric-rickshaw",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 529912,
+          "triangles": 11420,
+          "sha256": "e94c555b065a862213291edf36a2661d10cabacc7fd3d9ad87923ce14cdcea45"
+        },
+        {
+          "lod": 1,
+          "bytes": 159780,
+          "triangles": 3491,
+          "sha256": "924a6d17903c07fbfa839f79a12cf21b56649e681f133a8e46cd677afdbe4d17"
+        },
+        {
+          "lod": 2,
+          "bytes": 53472,
+          "triangles": 1064,
+          "sha256": "dc7481ab9a578a382d4d9386d2e856d84b00d7947411797c9d41ba993bd8806e"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "cycle-rickshaw-pedicab",
+      "name": "Cycle Rickshaw Pedicab",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/cycle-rickshaw-pedicab",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 562444,
+          "triangles": 10938,
+          "sha256": "f2e0f6a0f3b1c4b423924f9c41ec230ea650067f538ffc07e2ac87bdfdbce375"
+        },
+        {
+          "lod": 1,
+          "bytes": 159020,
+          "triangles": 3302,
+          "sha256": "3d195af37dd3d6e242e4bb644c9e707012b283859ed6f4ce725009a18e0ac149"
+        },
+        {
+          "lod": 2,
+          "bytes": 49788,
+          "triangles": 916,
+          "sha256": "20de777887039e5a98c11a7c24876fe85cc308a4791de20a27923fb2d9b312b2"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "cargo-auto-rickshaw",
+      "name": "Cargo Auto Rickshaw",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/cargo-auto-rickshaw",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 570916,
+          "triangles": 11060,
+          "sha256": "4ff2064b884c7550ef25108f35b23ae7059dfdd882a665f4cbe879b366b7d8a1"
+        },
+        {
+          "lod": 1,
+          "bytes": 163248,
+          "triangles": 3354,
+          "sha256": "0781d004ce77b8cd3c5b5602723747f06c190b216fd1cb2694a2ed5e47108397"
+        },
+        {
+          "lod": 2,
+          "bytes": 49800,
+          "triangles": 925,
+          "sha256": "f11145498a11a293182bf9839910db8b2eed32f54a01b9dadff034a6d82e10b8"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-decorated-truck",
+      "name": "Indian Decorated Truck",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/indian-decorated-truck",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 594248,
+          "triangles": 11064,
+          "sha256": "9957a5528d83e0e67a5cff46409772c12390da5154f3d8964a2122aa99f34556"
+        },
+        {
+          "lod": 1,
+          "bytes": 155880,
+          "triangles": 3313,
+          "sha256": "527a858e654c870a4731aa84254c99dc784493414ba4182935f87d3d3f3f0442"
+        },
+        {
+          "lod": 2,
+          "bytes": 46444,
+          "triangles": 756,
+          "sha256": "bd331ae1eb748116729464df91552f2f3e6da5439c037132ddb2d41bcc7b3939"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-state-transport-bus",
+      "name": "Indian State Transport Bus",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/indian-state-transport-bus",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 614884,
+          "triangles": 11100,
+          "sha256": "0e2808b94bc75d79c9305f23201d7906459723eb7bebb9885e1566237dcd7418"
+        },
+        {
+          "lod": 1,
+          "bytes": 166380,
+          "triangles": 3246,
+          "sha256": "1988269390acd2bd0f5ec3ee56e6b5090cbaf579fe411cacdc5c76908d8d731e"
+        },
+        {
+          "lod": 2,
+          "bytes": 52960,
+          "triangles": 1015,
+          "sha256": "381330efb19c47fd3cd017b4101cb740adbf10190668b8f1e84b39d7e407a7e0"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-police-car",
+      "name": "Indian Police Car",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/indian-police-car",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 469332,
+          "triangles": 11510,
+          "sha256": "7973ca5986c7916349ad61d306a85b7a33d67b879fddee5dc301aeaa21729656"
+        },
+        {
+          "lod": 1,
+          "bytes": 141120,
+          "triangles": 3570,
+          "sha256": "e1da2bfcc2027d016055b380ce7a43fc8b7a8a8ab69e4a37d214bdaeb1bd0de4"
+        },
+        {
+          "lod": 2,
+          "bytes": 46984,
+          "triangles": 968,
+          "sha256": "5e504eb6540434599cda82e8414e4503fe2ecd39d1008e531978b67b58c6f0e6"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-farm-tractor",
+      "name": "Indian Farm Tractor",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/indian-farm-tractor",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 478460,
+          "triangles": 11006,
+          "sha256": "8306e13cd9d60bf70ec7e46105e2d89e3583a880e59c54c0a438e5bdf41093bf"
+        },
+        {
+          "lod": 1,
+          "bytes": 176812,
+          "triangles": 3414,
+          "sha256": "23ca14a1f513ed7549157b99b40f00892db04fe66e6a5f58cda29cfdf166b767"
+        },
+        {
+          "lod": 2,
+          "bytes": 47648,
+          "triangles": 1027,
+          "sha256": "57fcb182dc5c6ef453bbd2f1ee247b087ec005c9cefbd5e457d6cbb3898ee992"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "water-tanker-truck",
+      "name": "Water Tanker Truck",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/water-tanker-truck",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 459796,
+          "triangles": 10868,
+          "sha256": "66684512a38e3990e0fd3c15486f9bbcd64268ec0fccd85d96d277008c3220dd"
+        },
+        {
+          "lod": 1,
+          "bytes": 137184,
+          "triangles": 3335,
+          "sha256": "9e1290b9a24dcabe0b2be21422de513ca5fd958d274a4b3a1636aa907fa26bfb"
+        },
+        {
+          "lod": 2,
+          "bytes": 45952,
+          "triangles": 917,
+          "sha256": "fa2f43c37eeed68b394c872feaf794a837bd44e9d4514338eaab81c2619921af"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-passenger-train",
+      "name": "Indian Passenger Train",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/indian-passenger-train",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 550540,
+          "triangles": 11460,
+          "sha256": "76d4b19b72579330a5d52683f90a2814a83c7397829e96d59b5bf68bdc8c3e01"
+        },
+        {
+          "lod": 1,
+          "bytes": 156688,
+          "triangles": 3496,
+          "sha256": "8a1541719a0f00b65fb4a1360964de4d15f15d5dfc10356208ebf42ebdc27437"
+        },
+        {
+          "lod": 2,
+          "bytes": 49016,
+          "triangles": 988,
+          "sha256": "7c68d58f4527bfd727ab158135232671d07b7e2e33fd905fae3eba627c649e3b"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-tea-stall",
+      "name": "Indian Tea Stall",
+      "category": "vendors",
+      "source": "https://mint.gg/free-3d-models/indian-tea-stall",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 560980,
+          "triangles": 11028,
+          "sha256": "5d00b68c64e18075c371b106206929a907856e782ce420f4507abe2e5c445830"
+        },
+        {
+          "lod": 1,
+          "bytes": 150432,
+          "triangles": 3380,
+          "sha256": "c42810fff31f30f4a4bcda7fdb7263854206dc266613c38db716247c397ef126"
+        },
+        {
+          "lod": 2,
+          "bytes": 47032,
+          "triangles": 1018,
+          "sha256": "95037495c78ec0e20e40077fa78e7fd27940f85c5a17c19cf9871c254dc0a239"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-street-food-cart",
+      "name": "Indian Street Food Cart",
+      "category": "vendors",
+      "source": "https://mint.gg/free-3d-models/indian-street-food-cart",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 554736,
+          "triangles": 10950,
+          "sha256": "eb954bb79f9ac4a9ced63d18201f3641383ca8933f0502ac6ee58dd1fba0f3ac"
+        },
+        {
+          "lod": 1,
+          "bytes": 167640,
+          "triangles": 3391,
+          "sha256": "27cc603ed73e9b5d6e585615c858a8ba2bce079d2e0e067394d868fe0cda5c47"
+        },
+        {
+          "lod": 2,
+          "bytes": 54588,
+          "triangles": 995,
+          "sha256": "6bc1b662dc7d207ffc9580e592a83f3b102296953373534482ad8393eea27d03"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "street-vendor-with-fruit-cart",
+      "name": "Street Vendor with Fruit Cart",
+      "category": "vendors",
+      "source": "https://mint.gg/free-3d-models/street-vendor-with-fruit-cart",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 496028,
+          "triangles": 11146,
+          "sha256": "3f87a0dad7f892f4afddf2e15317a1970b223d172e25da293128081111ce4e81"
+        },
+        {
+          "lod": 1,
+          "bytes": 143480,
+          "triangles": 3397,
+          "sha256": "f14e0e20f971cbd449c769f3cb7b4a192bb57f7745e03a751bfd5c4aa84aac17"
+        },
+        {
+          "lod": 2,
+          "bytes": 44548,
+          "triangles": 844,
+          "sha256": "fba093d64d1e9c1a4db01b4ce04e2c59988159e56596130f56b403310cf2e93f"
+        }
+      ],
+      "imported": [
+        "library_street_vendor_with_fruit_cart_l1.glb"
+      ]
+    },
+    {
+      "id": "wooden-market-stall",
+      "name": "Wooden Market Stall",
+      "category": "vendors",
+      "source": "https://mint.gg/free-3d-models/wooden-market-stall",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 481156,
+          "triangles": 10906,
+          "sha256": "203819b7b02c509c811f25e66085f9ca538e837f1ed72e77f09a8b7adda70a0c"
+        },
+        {
+          "lod": 1,
+          "bytes": 137044,
+          "triangles": 3301,
+          "sha256": "dec651a649ab35192f3d721c9885cc68b124f284a3d9f1b6273f7223661d4483"
+        },
+        {
+          "lod": 2,
+          "bytes": 42488,
+          "triangles": 944,
+          "sha256": "7f42d4834cf70d42573cf3420577d35041a7a9c1f481a32511a2beb9e9860cc2"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "street-food-kiosk",
+      "name": "Street Food Kiosk",
+      "category": "vendors",
+      "source": "https://mint.gg/free-3d-models/street-food-kiosk",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 526292,
+          "triangles": 11082,
+          "sha256": "7f554f0878ba4246e7da177a97353e519f03af5961fcddb113dd3292b1c440d3"
+        },
+        {
+          "lod": 1,
+          "bytes": 149108,
+          "triangles": 3404,
+          "sha256": "e26c5f5092d4d1341965e621f5555ca6a5d4faef5421c48a73c016e217e99b40"
+        },
+        {
+          "lod": 2,
+          "bytes": 47552,
+          "triangles": 993,
+          "sha256": "e11af3e2328878b7306488fa9e11d75f277076cd8965e2765d5130dff054a416"
+        }
+      ],
+      "imported": [
+        "library_street_food_kiosk_l1.glb"
+      ]
+    },
+    {
+      "id": "rooftop-water-tank",
+      "name": "Rooftop Water Tank",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/rooftop-water-tank",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 493296,
+          "triangles": 11240,
+          "sha256": "a07a2a7e3b35ec41152f1e3c31f266bdaac95ef438643e6848d5f21d85a5874e"
+        },
+        {
+          "lod": 1,
+          "bytes": 142672,
+          "triangles": 3317,
+          "sha256": "2cbb5d61f3cff052e7514f820f1173d56bdbcd65d0bf2c36c15cc52af902f8ef"
+        },
+        {
+          "lod": 2,
+          "bytes": 46440,
+          "triangles": 1041,
+          "sha256": "a94a7d6013f223877182d797ba31f03788a4d7888594ab9b859b20da0fcd68f8"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "double-arm-street-lamp",
+      "name": "Double Arm Street Lamp",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/double-arm-street-lamp",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 348072,
+          "triangles": 11572,
+          "sha256": "ed563daca6cd97f1e02e053325716fab4eba59e58d22e861f4730df0e05a0ba3"
+        },
+        {
+          "lod": 1,
+          "bytes": 130868,
+          "triangles": 3590,
+          "sha256": "fa5ff28d21bffa53043d7be34e506e4ac5e51300493622a3e643d0111fdbb4bc"
+        },
+        {
+          "lod": 2,
+          "bytes": 49672,
+          "triangles": 1096,
+          "sha256": "d3a5cb037da3db3a88334b5a3c3584d6890a92e245227ab721236c81eb59a498"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "three-lamp-traffic-light",
+      "name": "Three Lamp Traffic Light",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/three-lamp-traffic-light",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 385172,
+          "triangles": 11380,
+          "sha256": "a51d270f6f7610782f25a530786b59c42e706de3d44c11c0c65bd167480e8c93"
+        },
+        {
+          "lod": 1,
+          "bytes": 149224,
+          "triangles": 3532,
+          "sha256": "5efc25113df855b3fcc8682710170be01666506483c33e1ee7704343b0c9b886"
+        },
+        {
+          "lod": 2,
+          "bytes": 43196,
+          "triangles": 1034,
+          "sha256": "1e7a307df228a86fb0c3f528e53e165bfa6b3fb16e4d0e7da1a8dddbea6af837"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "wheeled-trash-bin",
+      "name": "Wheeled Trash Bin",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/wheeled-trash-bin",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 290084,
+          "triangles": 11126,
+          "sha256": "64fea3f4483936b1e675652341cbd78e6f9e6e018194aaf74399fdf62dc4a724"
+        },
+        {
+          "lod": 1,
+          "bytes": 115980,
+          "triangles": 3452,
+          "sha256": "5d0d5f813125b4a4b8d096833f48031883add502a4a277bec0c30a8667ede52c"
+        },
+        {
+          "lod": 2,
+          "bytes": 36200,
+          "triangles": 1036,
+          "sha256": "9642d366387cee177d6cf09444744c9739a7df80fc6ea61905933abad3d228f4"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "wooden-crate",
+      "name": "Wooden Crate",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/wooden-crate",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 407172,
+          "triangles": 10996,
+          "sha256": "d8366824cf3891e72795c778e22448584912671e2a1f0d79f0821b17415bae8b"
+        },
+        {
+          "lod": 1,
+          "bytes": 123484,
+          "triangles": 3407,
+          "sha256": "1c208ca4fadea7828a486336dbe477fdaad077f3aa486816c8d3ad16437b9144"
+        },
+        {
+          "lod": 2,
+          "bytes": 40372,
+          "triangles": 930,
+          "sha256": "d7d9d8d3fa910945ab09fa6a50a01ccc5d99d99c020a1b0b9c3712297684b999"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "industrial-gas-cylinder",
+      "name": "Industrial Gas Cylinder",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/industrial-gas-cylinder",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 448844,
+          "triangles": 11398,
+          "sha256": "1016c14606e2593c2f215035a4d7fef75d386d822fcf3b94c46715842ddd0eb2"
+        },
+        {
+          "lod": 1,
+          "bytes": 158452,
+          "triangles": 3536,
+          "sha256": "0f41cb71f425d585599686cd784b5948b8457e53d5f2c19da54a4f4a55b193bd"
+        },
+        {
+          "lod": 2,
+          "bytes": 46224,
+          "triangles": 1070,
+          "sha256": "b0c49ce5793f673426b88eb010aa14cc2be6e5ca9da00b4dcc28ee728ce34802"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "cast-iron-hand-pump",
+      "name": "Cast Iron Hand Pump",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/cast-iron-hand-pump",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 581280,
+          "triangles": 11336,
+          "sha256": "24797afba793ece279d6ffcaa17331f0bd07311f25bd21131b90bba1c06888bb"
+        },
+        {
+          "lod": 1,
+          "bytes": 195032,
+          "triangles": 3518,
+          "sha256": "355b5ac65a80d2b0e190cccea9680a9c3236a15b27eeb03ae5d35263015add55"
+        },
+        {
+          "lod": 2,
+          "bytes": 47764,
+          "triangles": 1049,
+          "sha256": "2600cdc0c8aa2f38bb75f99f0c179be5c5224c9c302d70dc0c10789cf6ee3991"
+        }
+      ],
+      "imported": [
+        "library_cast_iron_hand_pump_l1.glb"
+      ]
+    },
+    {
+      "id": "stovetop-tea-kettle",
+      "name": "Stovetop Tea Kettle",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/stovetop-tea-kettle",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 290868,
+          "triangles": 11356,
+          "sha256": "0ccdc890a4d7da2291f16adcd15408bc6885e056a98e1d99667ce48f9029ae26"
+        },
+        {
+          "lod": 1,
+          "bytes": 116644,
+          "triangles": 3524,
+          "sha256": "0a5c7c29ea0b6dac69387f94c6ec58c561868dac86602ece1cc866edf8981a9b"
+        },
+        {
+          "lod": 2,
+          "bytes": 38524,
+          "triangles": 1074,
+          "sha256": "846b5fa13f330770c684139c74d4b9b2c1ede9eaf9344470aa4ae00669b7d1c0"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-man-in-kurta",
+      "name": "Indian Man in Kurta",
+      "category": "citizens",
+      "source": "https://mint.gg/free-3d-models/indian-man-in-kurta",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 310612,
+          "triangles": 11424,
+          "sha256": "bd8e6881a04d47c74b86a2015be428a194fb73dccd5618da0604267eaaacc825"
+        },
+        {
+          "lod": 1,
+          "bytes": 123552,
+          "triangles": 3546,
+          "sha256": "e3623932bb09959910c4762ec872795967e0d75415d592b94e92cd3b067d1b6f"
+        },
+        {
+          "lod": 2,
+          "bytes": 39136,
+          "triangles": 1062,
+          "sha256": "291781b60d1bd1a0c70e1c056688b5f6649eb6cb4f144e386103a418a6371ef8"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-old-man-in-dhoti",
+      "name": "Indian Old Man in Dhoti",
+      "category": "citizens",
+      "source": "https://mint.gg/free-3d-models/indian-old-man-in-dhoti",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 419476,
+          "triangles": 11124,
+          "sha256": "178fb451c5c89ed4ae6f22469b2b2f866a5607fdaec0d642740acbb0fc842c9f"
+        },
+        {
+          "lod": 1,
+          "bytes": 150828,
+          "triangles": 3452,
+          "sha256": "879b166ab0fcc5ea8b51653553afac7116df60d03af426d0260eee92f70e2aeb"
+        },
+        {
+          "lod": 2,
+          "bytes": 44860,
+          "triangles": 1009,
+          "sha256": "e816c4abb53dcc1b0ad5a5f6cecbba66a16f3867f1f13bcd578ac4bdf909193f"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-woman-in-salwar-kameez",
+      "name": "Indian Woman in Salwar Kameez",
+      "category": "citizens",
+      "source": "https://mint.gg/free-3d-models/indian-woman-in-salwar-kameez",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 382744,
+          "triangles": 11542,
+          "sha256": "45b7116468431c93d5a01abf0d0a396a277276f39794ec4e043ca0abe3085991"
+        },
+        {
+          "lod": 1,
+          "bytes": 146732,
+          "triangles": 3582,
+          "sha256": "563c587d92eac11410a9da36be3e3e2f8c7031ba4957ee21fbba4d7ff411173a"
+        },
+        {
+          "lod": 2,
+          "bytes": 44548,
+          "triangles": 1078,
+          "sha256": "f55c633581911ed329a7fd4f510decfef5398ae4eb1e53d9d674c236602919d0"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-woman-in-saree",
+      "name": "Indian Woman in Saree",
+      "category": "citizens",
+      "source": "https://mint.gg/free-3d-models/indian-woman-in-saree",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 440100,
+          "triangles": 11044,
+          "sha256": "761e106c4dc31a2a12c6f94646a4e63d7bacc642dfd777e04b8f63d0fea79716"
+        },
+        {
+          "lod": 1,
+          "bytes": 161428,
+          "triangles": 3426,
+          "sha256": "462acf954a8fbe3d9ab4562701da4d3a2a462507763dac5367380688c0124e3f"
+        },
+        {
+          "lod": 2,
+          "bytes": 49936,
+          "triangles": 1027,
+          "sha256": "a7776ba654d1c91f4e2b282b35489c84667018a6bf772ae4164a3490dd46ed73"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-police-officer",
+      "name": "Indian Police Officer",
+      "category": "citizens",
+      "source": "https://mint.gg/free-3d-models/indian-police-officer",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 368184,
+          "triangles": 11144,
+          "sha256": "183620184ad7022adea24c28092357e38d995341489df0663e3743b191df465f"
+        },
+        {
+          "lod": 1,
+          "bytes": 141484,
+          "triangles": 3458,
+          "sha256": "0891b30fff7159da6062046b525da066cd6b0cf6bd43db98a448476c6787d5ef"
+        },
+        {
+          "lod": 2,
+          "bytes": 45604,
+          "triangles": 1040,
+          "sha256": "ec526a33b747e23507d0d7d8de3d70f48c72b6e201c1b1cfc2e31024e7d65288"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-tea-seller",
+      "name": "Indian Tea Seller",
+      "category": "citizens",
+      "source": "https://mint.gg/free-3d-models/indian-tea-seller",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 578560,
+          "triangles": 11186,
+          "sha256": "3b040c7d13035b91b6b6ce8f1f294d557f91ada934b73d31c73832e9d8d6d6d6"
+        },
+        {
+          "lod": 1,
+          "bytes": 212384,
+          "triangles": 3470,
+          "sha256": "5cbd6a399af857f66bf3d52f2ebeadb3cf9b43bd19e0270867af9bf1ac99dd07"
+        },
+        {
+          "lod": 2,
+          "bytes": 55248,
+          "triangles": 1013,
+          "sha256": "7fa12a4f93c1b3788a9df3adab278182a66a2f410d0aa36d818193272ad5267f"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "indian-security-guard",
+      "name": "Indian Security Guard",
+      "category": "citizens",
+      "source": "https://mint.gg/free-3d-models/indian-security-guard",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 335084,
+          "triangles": 11206,
+          "sha256": "5607fbd708cde44dea577de970881d506fa3758192e4b520fcb528b8450a2649"
+        },
+        {
+          "lod": 1,
+          "bytes": 129732,
+          "triangles": 3476,
+          "sha256": "822abb73ccb05074c59cd437b4ca93496de82ce62bb7ce4370e6307e1b69ed40"
+        },
+        {
+          "lod": 2,
+          "bytes": 43084,
+          "triangles": 1054,
+          "sha256": "cce577325b2386116cb2a00adce86fe7f8107de01fb3790c6e7d45d3440a3ca4"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "realistic-young-indian-man",
+      "name": "Realistic Young Indian Man",
+      "category": "citizens",
+      "source": "https://mint.gg/free-3d-models/realistic-young-indian-man",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 333108,
+          "triangles": 11538,
+          "sha256": "16138db9d05be0e94e5e72993c9263d02ff79785f8404be2716181da023f9090"
+        },
+        {
+          "lod": 1,
+          "bytes": 123364,
+          "triangles": 3580,
+          "sha256": "a3a93b1c38bfb57930d61671e7bd060780010e26350e4879782288094c70f8ad"
+        },
+        {
+          "lod": 2,
+          "bytes": 51232,
+          "triangles": 1094,
+          "sha256": "e957117ea5367fd02b450b2715ccc7285ca51ab5bc51b09f900fa26b0dc57fb4"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "realistic-young-indian-woman",
+      "name": "Realistic Young Indian Woman",
+      "category": "citizens",
+      "source": "https://mint.gg/free-3d-models/realistic-young-indian-woman",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 400648,
+          "triangles": 11204,
+          "sha256": "f7c166a203bfc32f88f390595905ead72038bd92307debb9b5d9bac080118209"
+        },
+        {
+          "lod": 1,
+          "bytes": 146740,
+          "triangles": 3476,
+          "sha256": "3404a508bb3c135c0bdbe688c3787a4313a9804997fe5f870613d60848ede6de"
+        },
+        {
+          "lod": 2,
+          "bytes": 45208,
+          "triangles": 1046,
+          "sha256": "80dd8e908d540f2ff58a26cedf2658f82fa618abfbe14633611592b3fd81064d"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "city-pigeon",
+      "name": "City Pigeon",
+      "category": "animals",
+      "source": "https://mint.gg/free-3d-models/city-pigeon",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 444896,
+          "triangles": 11550,
+          "sha256": "24356a83152a2951a025403d79d9621b571f0d6c5166bc45d21a0c436382af29"
+        },
+        {
+          "lod": 1,
+          "bytes": 157444,
+          "triangles": 3584,
+          "sha256": "88e57557c7702b6380f055486d7d6757f6c04e14fdb3f5644159ae117ef75a9b"
+        },
+        {
+          "lod": 2,
+          "bytes": 45840,
+          "triangles": 1090,
+          "sha256": "a27fd6f2213070035380c90d2fb3ad1234d92a809ce6f5c4ff0f84dd2614afeb"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "black-crow",
+      "name": "Black Crow",
+      "category": "animals",
+      "source": "https://mint.gg/free-3d-models/black-crow",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 519416,
+          "triangles": 11366,
+          "sha256": "58393269e6f489759c1370fc9e0ed23cc246659ba48191ad0db6928e5d46e986"
+        },
+        {
+          "lod": 1,
+          "bytes": 180860,
+          "triangles": 3526,
+          "sha256": "77a16be5953ba0c2c19897c2e1b944d183a2159436ca1341234994ae31040d4c"
+        },
+        {
+          "lod": 2,
+          "bytes": 45312,
+          "triangles": 1073,
+          "sha256": "cc0447ed9661aa8fe7bd2c226b2f65ee0befb97d242e8836cdea5aef2d1f0974"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "zebu-cattle",
+      "name": "Zebu Cattle",
+      "category": "animals",
+      "source": "https://mint.gg/free-3d-models/zebu-cattle",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 392420,
+          "triangles": 11066,
+          "sha256": "dd8ecb391c8e87654067f103b1da0f98070640424c76b70094a98c5e0c9694e5"
+        },
+        {
+          "lod": 1,
+          "bytes": 134084,
+          "triangles": 3434,
+          "sha256": "16cc6e296ca251f1f3cd3eb37280b0369c71b147b2bcf900c0bb91929073eafe"
+        },
+        {
+          "lod": 2,
+          "bytes": 51572,
+          "triangles": 1048,
+          "sha256": "b78208ec908be0474bcb1ff054f424d5062aa24647869de047327565d530d6e6"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "domestic-water-buffalo",
+      "name": "Domestic Water Buffalo",
+      "category": "animals",
+      "source": "https://mint.gg/free-3d-models/domestic-water-buffalo",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 402780,
+          "triangles": 11540,
+          "sha256": "923c22adf97962d1df787902138990e77fc3c7b372d4fa00ec8b0caac85e5e04"
+        },
+        {
+          "lod": 1,
+          "bytes": 138220,
+          "triangles": 3582,
+          "sha256": "cc07fdb6a6d2995a49ae0f120bbacca0c9e3781302c781141f84a0c1e1fab1ec"
+        },
+        {
+          "lod": 2,
+          "bytes": 41580,
+          "triangles": 1081,
+          "sha256": "d1ff881c3188a2e9d75f24a9c150c399baef4e0c63d9ef3ff9aa5ac5838fd619"
+        }
+      ],
+      "imported": [
+        "library_domestic_water_buffalo_l1.glb"
+      ]
+    },
+    {
+      "id": "pet-rat",
+      "name": "Pet Rat",
+      "category": "animals",
+      "source": "https://mint.gg/free-3d-models/pet-rat",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 380456,
+          "triangles": 11416,
+          "sha256": "1b497fe7863f8f6870a7a7afe5c7fa9eb48b2e01657ccf21401c3ab78fb07f61"
+        },
+        {
+          "lod": 1,
+          "bytes": 134020,
+          "triangles": 3542,
+          "sha256": "09f1d22889ff2489f0cb082feadd69cba0103616a0c1d255eb3d0d0e6d460cea"
+        },
+        {
+          "lod": 2,
+          "bytes": 52848,
+          "triangles": 1082,
+          "sha256": "94e2c005c8ff369ce681fdd74f430ffce36890bbf38ff1db8e4cd46159cb63bc"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "banyan-tree",
+      "name": "Banyan Tree",
+      "category": "vegetation",
+      "source": "https://mint.gg/free-3d-models/banyan-tree",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 693092,
+          "triangles": 11032,
+          "sha256": "62982165c84ae381307230a8b0ee8b701cd495d27d8466b5cd7fc5e29761aadb"
+        },
+        {
+          "lod": 1,
+          "bytes": 178048,
+          "triangles": 3323,
+          "sha256": "50b967b9f641309b4819fd370073c354cb0bdd8df7b169b52d56530517237d2a"
+        },
+        {
+          "lod": 2,
+          "bytes": 50192,
+          "triangles": 922,
+          "sha256": "3fb222be6c3df25a9865a8115c5f696f7d003b6a64709f64073f5b0c8f1e6edb"
+        }
+      ],
+      "imported": [
+        "library_banyan_tree_l1.glb",
+        "library_banyan_tree_l2.glb"
+      ]
+    },
+    {
+      "id": "neem-tree",
+      "name": "Neem Tree",
+      "category": "vegetation",
+      "source": "https://mint.gg/free-3d-models/neem-tree",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 653200,
+          "triangles": 11344,
+          "sha256": "2fb732cdcf6cf72a3256fafcabe39ec82dfb9f3c964157d668b4e464b0b860f4"
+        },
+        {
+          "lod": 1,
+          "bytes": 176908,
+          "triangles": 3514,
+          "sha256": "6afbc2829591e4480c85b37f5bc6130a38817ca82d3d75a4de6a9bef56c6056b"
+        },
+        {
+          "lod": 2,
+          "bytes": 50744,
+          "triangles": 1066,
+          "sha256": "1c3698bcbc32125c5d62dd8b13cdaf98612257813aa72875c469922d0c88eeb0"
+        }
+      ],
+      "imported": [
+        "library_neem_tree_l1.glb",
+        "library_neem_tree_l2.glb"
+      ]
+    },
+    {
+      "id": "coconut-palm-tree",
+      "name": "Coconut Palm Tree",
+      "category": "vegetation",
+      "source": "https://mint.gg/free-3d-models/coconut-palm-tree",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 825540,
+          "triangles": 14342,
+          "sha256": "79e5cafec0cea0bb5eb77a41cb4ecc5682817babb0182100e50dcae3ef7b72e0"
+        },
+        {
+          "lod": 1,
+          "bytes": 173196,
+          "triangles": 3291,
+          "sha256": "afd42833a4280b218a8c38b27f8bf1c381694908bb920de76d6e0868ecd8929d"
+        },
+        {
+          "lod": 2,
+          "bytes": 46016,
+          "triangles": 947,
+          "sha256": "5564f186dc5765ac8d5a2b767bc1a8ffb9127dcb6f63b1a82e9266565ec0c5a5"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "labrador-retriever-dog",
+      "name": "Labrador Retriever Dog",
+      "category": "animals",
+      "source": "https://mint.gg/free-3d-models/labrador-retriever-dog",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 262756,
+          "triangles": 11438,
+          "sha256": "f4d373858d686ff609331674db03f95f8841d5c4e637911dd0deba92b20f1921"
+        },
+        {
+          "lod": 1,
+          "bytes": 106216,
+          "triangles": 3548,
+          "sha256": "640fba398ef501e2bcd5738c9b9c2af42dc9a4c0a847ef3c21e536ab3b3e6809"
+        },
+        {
+          "lod": 2,
+          "bytes": 45732,
+          "triangles": 1084,
+          "sha256": "05b380dbd3d0288a5c7c7c000960d02e60adfd20bb21d9fc406379b5910a837b"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "orange-tabby-cat",
+      "name": "Orange Tabby Cat",
+      "category": "animals",
+      "source": "https://mint.gg/free-3d-models/orange-tabby-cat",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 333092,
+          "triangles": 11406,
+          "sha256": "801190aa3f781011e944a0b15f7cc8f749c7b04120f539dfb3359c48bca3bdbb"
+        },
+        {
+          "lod": 1,
+          "bytes": 129472,
+          "triangles": 3540,
+          "sha256": "e4a5df5eacafdaa72fce82a23d70e359fbe9c79abe55ed5c567338f425793aac"
+        },
+        {
+          "lod": 2,
+          "bytes": 50972,
+          "triangles": 1080,
+          "sha256": "05d67f7ad050f27ed2836a8953617cf728a0fb2c5e0257f893abf831f92d63cd"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "farm-goat",
+      "name": "Farm Goat",
+      "category": "animals",
+      "source": "https://mint.gg/free-3d-models/farm-goat",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 411772,
+          "triangles": 11260,
+          "sha256": "ba5995a562ebd2017d69b43a29742de0014a43ee805f156c571601c20e1d5f3d"
+        },
+        {
+          "lod": 1,
+          "bytes": 130096,
+          "triangles": 3494,
+          "sha256": "53f20fbd809a43ca9764802b15d223b1fa15eefd42fb470a54abad86649c0b82"
+        },
+        {
+          "lod": 2,
+          "bytes": 48080,
+          "triangles": 1066,
+          "sha256": "6dbf79c44072fc887988ccd84e077dbe159596324ce4420e5152a68539c767ab"
+        }
+      ],
+      "imported": [
+        "library_farm_goat_l1.glb"
+      ]
+    },
+    {
+      "id": "electrical-transformer-model",
+      "name": "Electrical Transformer Model",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/electrical-transformer-model",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 542612,
+          "triangles": 11046,
+          "sha256": "c4469dbd53a772ecae6ed246769ff10c8298c11a0c7d53622cc00ae869944512"
+        },
+        {
+          "lod": 1,
+          "bytes": 151872,
+          "triangles": 3211,
+          "sha256": "dfed06e20e58930289f465fc3c9eeddb279d59077c813a0aaa55dd6af9bc0664"
+        },
+        {
+          "lod": 2,
+          "bytes": 47856,
+          "triangles": 874,
+          "sha256": "64388eafea511161bc529ae25f6f217105a4cbd824d770cfe2dff9d4a3ee0464"
+        }
+      ],
+      "imported": [
+        "library_electrical_transformer_model_l1.glb"
+      ]
+    },
+    {
+      "id": "orange-traffic-cone",
+      "name": "Orange Traffic Cone",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/orange-traffic-cone",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 261820,
+          "triangles": 11232,
+          "sha256": "c7d79854b8fdda93647b32caca312a223a5a2e5174973b265400410d24ff2768"
+        },
+        {
+          "lod": 1,
+          "bytes": 95948,
+          "triangles": 3486,
+          "sha256": "a1ac28d60a4625c2ddc43ba740833b8cf4d55dbd0acb7d2759b797a00dffd35c"
+        },
+        {
+          "lod": 2,
+          "bytes": 39684,
+          "triangles": 1064,
+          "sha256": "43b1ab2ba4dfa420c7e43d00484ff4b4e5aefbdc3e6e6470bdb4554257ee490a"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "concrete-block-bench",
+      "name": "Concrete Block Bench",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/concrete-block-bench",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 243204,
+          "triangles": 11516,
+          "sha256": "2efa04338811af1980bb7cee6a3094cb0069c60caa0191a7fb42587a014de4f3"
+        },
+        {
+          "lod": 1,
+          "bytes": 101372,
+          "triangles": 3574,
+          "sha256": "271dde07e028eec368f6ab9ef9449d1fe5f2022fcbd85552d500c564a8fe5104"
+        },
+        {
+          "lod": 2,
+          "bytes": 32828,
+          "triangles": 1016,
+          "sha256": "79b355a704f60f4f2715850dec0d388e576f9e00bb2b326429519e27e6d008f3"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "bus-stop-shelter",
+      "name": "Bus Stop Shelter",
+      "category": "props",
+      "source": "https://mint.gg/free-3d-models/bus-stop-shelter",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 493708,
+          "triangles": 10956,
+          "sha256": "ddc1e8906b934180fbbe5de7c6435b4610f40d5b914bcb6ba1afc0205ce18610"
+        },
+        {
+          "lod": 1,
+          "bytes": 138484,
+          "triangles": 3232,
+          "sha256": "6e3620788cc64ab6ff23554b5c2cf1f52a8b1df5a32c3b64df046bd22388e6ab"
+        },
+        {
+          "lod": 2,
+          "bytes": 42012,
+          "triangles": 724,
+          "sha256": "71a1d2a0bc1f6eacb1b3a4e14fe9351a3ba787b75c5c8e7b284c4b9761159406"
+        }
+      ],
+      "imported": [
+        "library_bus_stop_shelter_l1.glb"
+      ]
+    },
+    {
+      "id": "small-retail-shop-building",
+      "name": "Small Retail Shop Building",
+      "category": "buildings",
+      "source": "https://mint.gg/free-3d-models/small-retail-shop-building",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 384960,
+          "triangles": 11562,
+          "sha256": "6030f7feb96da5370549d1b20c3262aa1e76a517c6c881855403461e38637db5"
+        },
+        {
+          "lod": 1,
+          "bytes": 152564,
+          "triangles": 3588,
+          "sha256": "d8a4710d1a9d1e9bb5262fdca7453cd964a0f47c1b7735ed8b487c13fe8b05a2"
+        },
+        {
+          "lod": 2,
+          "bytes": 43716,
+          "triangles": 1034,
+          "sha256": "fe2dfa8d480e36501ce7fac4b87a01ff5e95b1d29a63aec9f18bb350615c9181"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "white-suv",
+      "name": "White SUV",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/white-suv",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 550548,
+          "triangles": 11098,
+          "sha256": "5c51735afd06249eb06f56b2703c446c4530bb50c956bb0d24f43e08ed7287fd"
+        },
+        {
+          "lod": 1,
+          "bytes": 161472,
+          "triangles": 3294,
+          "sha256": "a1611ad74598ca1ba8760caf5823feeff5b374e81642a9114f4933adfedf5da9"
+        },
+        {
+          "lod": 2,
+          "bytes": 52500,
+          "triangles": 931,
+          "sha256": "2a8d186c8e216896305fb8fc1fe542feb9b8283ce02efe45628d08a440bd5b35"
+        }
+      ],
+      "imported": []
+    },
+    {
+      "id": "1990s-boxy-suv",
+      "name": "1990s Boxy SUV",
+      "category": "vehicles",
+      "source": "https://mint.gg/free-3d-models/1990s-boxy-suv",
+      "license": "CC0-1.0",
+      "lods": [
+        {
+          "lod": 0,
+          "bytes": 446272,
+          "triangles": 11530,
+          "sha256": "ce34fd4b917280f0d9ba8907f4ee610c860f86c828a2bfb5dc462b93d35935a4"
+        },
+        {
+          "lod": 1,
+          "bytes": 134172,
+          "triangles": 3560,
+          "sha256": "1e47ea395b0a0773bd98ad2717bf968fac677bd9cd0634dc73667410ddb27d29"
+        },
+        {
+          "lod": 2,
+          "bytes": 44572,
+          "triangles": 1060,
+          "sha256": "a2dccae2230b647f138b2a105fd90e9a395e75abea8024b17b78136e0e465bea"
+        }
+      ],
+      "imported": []
+    }
+  ]
+}

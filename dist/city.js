@@ -1,8 +1,8 @@
 // Original stylized road and scenery layout, anchored to public geographic coordinates.
-// The 8 km coverage radius is compressed to 1:5 for the playable world.
+// The 8 km coverage radius is rendered in metre-scale coordinates.
 // Verified public anchors (junctions and sites) and illustrative neighborhood centroids.
 window.GU_CITY = {
- origin:[26.74967778,83.39764167], scale:5, radius:8000,
+ origin:[26.74967778,83.39764167], scale:1, radius:8000,
  locations:[
  // id, name, latitude, longitude, visual type, source quality (approximate neighborhood centroid where marked)
  ['moh','Mohaddipur Chowk',26.74967778,83.39764167,'junction','verified'],

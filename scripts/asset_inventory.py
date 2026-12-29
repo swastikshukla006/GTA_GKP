@@ -22,6 +22,9 @@ for name in ("barrier","cone"):
 for name in ("cow","dog","pig"):
     sources["street_"+name] = ("Quaternius","CC0-1.0","https://quaternius.com/" if name=="pig" else "https://quaternius.com/packs/ultimateanimatedanimals.html","wildlife")
 
+if (root/"library-models.json").exists():
+    for m in json.loads((root/"library-models.json").read_text())["models"]:
+        sources[Path(m["file"]).stem]=(m["creator"],m["license"],m["source"],m["category"])
 items = []
 for path in sorted(root.glob("*.glb")):
     raw = path.read_bytes()
@@ -40,6 +43,6 @@ for path in sorted(root.glob("*.glb")):
         triangles=triangles, textures=len(model.get("textures",[])), meshCount=len(model.get("meshes",[])),
         sha256=hashlib.sha256(raw).hexdigest()))
 assert len(items)==len(sources), "Missing/inventory-untracked models"
-manifest = dict(version=1, notes="Counts include every stored mesh/pose, not rendered triangles per frame. Existing license provenance: ../ATTRIBUTION.txt. No new licenses asserted; original asset source credits retained. No generated private avatar.", assets=items)
+manifest = dict(version=1, notes="Counts include every stored mesh/pose, not rendered triangles per frame. Existing license provenance: ../ATTRIBUTION.txt. Original asset source credits retained; user-supplied library provenance in library-models.json. No generated private avatar.", assets=items)
 (root/"asset-manifest.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+"\n")
 print(f"{len(items)} GLBs, {sum(x['bytes'] for x in items):,} bytes, {sum(x['triangles'] for x in items):,} stored triangles.")

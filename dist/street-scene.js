@@ -2,7 +2,7 @@
    No geometry is placed on real buildings or traffic lanes except flush road surface details. */
 (() => {
 'use strict';
-function create({mesh,box,cylinder,ellipsoid,limb,tri,quad,draw,drawAssetSized,sign,person,frontLight,software}){
+function create({mesh,box,cylinder,ellipsoid,limb,tri,quad,draw,drawAssetSized,drawLibrary,sign,person,frontLight,software}){
  const cache=new Map(),TAU=Math.PI*2;
  const B=(a,x,y,z,w,h,d,c)=>box(a,x,y,z,w,h,d,c);
  const C=(a,x,y,z,r,h,c,n=10,r2=r)=>cylinder(a,x,y,z,r,h,c,n,r2);
@@ -66,13 +66,14 @@ function create({mesh,box,cylinder,ellipsoid,limb,tri,quad,draw,drawAssetSized,s
  const sizes={chai:[2.35,2.4,1.65],cart:[1.75,2.35,1.75],market:[2.30,2.4,1.75],kirana:[2.3,2.3,1.66],erickshaw:[1.3,1.85,2.4]};
  function vendor(v,{open,detail,day,time,near,rain,customerCount=0}){
   const c=window.GKPStreet.catalog[v.type],size=sizes[c.asset]||sizes.cart,asset='street_'+c.asset;
-  const good=open&&!software&&near<(detail===0?55:detail===1?105:140)&&drawAssetSized(asset,v.x,.05,v.z,v.yaw,...size);
+  const imported=open&&!software&&near<38&&drawLibrary&&((v.type==='produce'&&drawLibrary('street_vendor_with_fruit_cart',v.x,.05,v.z,v.yaw,2.0,2.2,1.75,near,detail))||(['momo','jalebi','samosa'].includes(v.type)&&drawLibrary('street_food_kiosk',v.x,.05,v.z,v.yaw,2.1,2.4,1.7,near,detail)));
+  const good=imported||open&&!software&&near<(detail===0?55:detail===1?105:140)&&drawAssetSized(asset,v.x,.05,v.z,v.yaw,...size);
   if(!good)draw(fallback(c.asset,!open),v.x,.05,v.z,v.yaw);
   if(!open)return;
   if(!software){const s=local(v,0,size[2]*.51+.015);draw(sign(c.hi,'retail'),s.x,size[1]-.45,s.z,v.yaw,Math.min(size[0]*.83,1.9),.33,1);
    if(day<.55){const l=local(v,0,.53);draw(frontLight,l.x,size[1]-.15,l.z,v.yaw,.9,.65,.8,0,3)}
   }
-  if(near<47&&c.kind!=='ride'){
+  if(near<47&&c.kind!=='ride'&&!imported){
    const item=local(v,0,.22);draw(itemModel(c.id),item.x,1.04,item.z,v.yaw,.86);
    if(c.id==='chai'&&detail>0){const p=local(v,-.66,.2),s=local(v,.62,.23);drawAssetSized('street_pot',p.x,1.12,p.z,v.yaw,.39,.26,.33);drawAssetSized('street_tea_set',s.x,1.10,s.z,v.yaw,.40,.16,.32);const cyl=local(v,-.62,-.52);draw(propMesh('lpg'),cyl.x,.07,cyl.z,v.yaw,.82)}
    const pos=local(v,0,-.75);person(2,pos.x,pos.z,v.yaw,0,.89);
@@ -87,7 +88,9 @@ function create({mesh,box,cylinder,ellipsoid,limb,tri,quad,draw,drawAssetSized,s
   else if(p.kind==='cone'){asset='street_cone';size=[.32,.46,.32]}
   else if(p.kind==='manhole'){asset='street_manhole';size=[.70,.035,.70]}
   const y=p.kind==='manhole'||p.kind==='hump'||p.kind==='patch'?.145:.055;
-  if(!(asset&&!software&&near<75&&drawAssetSized(asset,p.x,y,p.z,p.yaw,...size)))draw(propMesh(p.kind),p.x,y,p.z,p.yaw,p.kind==='hump'?p.width/1.9:1,1,1);
+  const importedProps={handpump:['cast_iron_hand_pump',[.64,1.30,.72]],transformer:['electrical_transformer_model',[1.1,3.3,.84]],busShelter:['bus_stop_shelter',[2.05,2.0,.87]]},model=importedProps[p.kind];
+  const imported=model&&!software&&near<46&&drawLibrary&&drawLibrary(model[0],p.x,y,p.z,p.yaw,...model[1],near,detail);
+  if(!imported&&!(asset&&!software&&near<75&&drawAssetSized(asset,p.x,y,p.z,p.yaw,...size)))draw(propMesh(p.kind),p.x,y,p.z,p.yaw,p.kind==='hump'?p.width/1.9:1,1,1);
   if(!software&&near<65){if(p.kind==='directions'||p.kind==='poster'){const t=local(p,0,.055);draw(sign(p.kind==='poster'?'ADMISSION OPEN • COACHING':p.location+' →','retail'),t.x,1.60,t.z,p.yaw,1.32,.33,1)}
    if(p.kind==='signal'){const t=local(p,0,.20);const red=window.GKPStreet.signal(minutes,p.seed*100)==='red';draw(propMesh(red?'signalRed':'signalGreen'),t.x,red?2.94:2.40,t.z,p.yaw,1,1,1,0,3)}
    if(p.kind==='shrine'&&detail>0){const t=local(p,0,.40);drawAssetSized('street_diya',t.x,.55,t.z,p.yaw,.19,.19,.17)}
