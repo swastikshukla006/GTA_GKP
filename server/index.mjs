@@ -156,7 +156,7 @@ async function api(req,res,url){
  }
  deny(404,'Not found');
 }
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.anim':'application/octet-stream','.glb':'model/gltf-binary','.png':'image/png','.webp':'image/webp','.gz':'application/gzip','.webmanifest':'application/manifest+json'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.anim':'application/octet-stream','.glb':'model/gltf-binary','.mp3':'audio/mpeg','.png':'image/png','.webp':'image/webp','.gz':'application/gzip','.webmanifest':'application/manifest+json'};
 const server=http.createServer(async(req,res)=>{try{
  res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
  const url=new URL(req.url,'http://localhost');

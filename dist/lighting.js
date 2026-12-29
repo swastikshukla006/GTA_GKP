@@ -6,7 +6,7 @@ vec3 rotated(vec3 p){return vec3(p.x,p.y*uSpin.x-p.z*uSpin.y,p.y*uSpin.y+p.z*uSp
 vec3 yaw(vec3 p){return vec3(p.x*uYaw.x+p.z*uYaw.y,p.y,-p.x*uYaw.y+p.z*uYaw.x);}
 vec3 worldPosition(){return yaw((rotated(aPosition-uPivot)+uPivot)*uScale)+uTranslation;}`;
 const vs=transforms+`attribute vec3 aNormal;attribute vec3 aColor;attribute vec2 aUV;uniform mat4 uLightVP;uniform vec3 uEye;uniform float uTime;varying vec3 vColor;varying vec3 vNormal;varying vec3 vWorld;varying vec2 vUV;varying vec4 vShadow;
-void main(){vec3 w=worldPosition();float leaf=step(.045,aColor.g-aColor.r)*step(.035,aColor.g-aColor.b)*smoothstep(1.8,5.5,w.y);w.x+=leaf*sin(uTime*1.65+w.z*.19+w.x*.07)*.12;w.z+=leaf*cos(uTime*1.12+w.x*.12)*.075;vNormal=normalize(yaw(rotated(aNormal)/max(uScale,vec3(.01))));vColor=aColor;vUV=aUV;vWorld=w;vShadow=uLightVP*vec4(w,1.);gl_Position=uVP*vec4(w,1.);}`;
+void main(){vec3 w=worldPosition();float leaf=(1.-step(.0001,abs(aUV.x)+abs(aUV.y)))*step(.045,aColor.g-aColor.r)*step(.035,aColor.g-aColor.b)*smoothstep(1.8,5.5,w.y);w.x+=leaf*sin(uTime*1.65+w.z*.19+w.x*.07)*.12;w.z+=leaf*cos(uTime*1.12+w.x*.12)*.075;vNormal=normalize(yaw(rotated(aNormal)/max(uScale,vec3(.01))));vColor=aColor;vUV=aUV;vWorld=w;vShadow=uLightVP*vec4(w,1.);gl_Position=uVP*vec4(w,1.);}`;
 const instancedVS=vs.replace('uniform vec3 uTranslation;uniform vec2 uYaw;uniform vec3 uScale;', 'attribute vec4 aInstance;attribute vec3 aInstanceScale;')
 .replace('p.x*uYaw.x+p.z*uYaw.y,p.y,-p.x*uYaw.y+p.z*uYaw.x','p.x*cos(aInstance.w)+p.z*sin(aInstance.w),p.y,-p.x*sin(aInstance.w)+p.z*cos(aInstance.w)')
 .replace('(rotated(aPosition-uPivot)+uPivot)*uScale)+uTranslation','(rotated(aPosition-uPivot)+uPivot)*aInstanceScale)+aInstance.xyz')
@@ -35,8 +35,9 @@ void main(){
  float a=rough*rough,a2=a*a,den=nh*nh*(a2-1.)+1.;float D=a2/(PI*den*den+.0001),k=(rough+1.)*(rough+1.)/8.;float G=(nl/(nl*(1.-k)+k))*(nv/(nv*(1.-k)+k));vec3 f0=mix(vec3(.04),base,metal),F=f0+(1.-f0)*pow(1.-vh,5.);vec3 diffuse=(1.-F)*(1.-metal)*base/PI;
  vec3 solar=mix(vec3(3.9,2.3,1.15),vec3(4.8,4.5,4.15),smoothstep(.03,.55,l.y))*uDay*(1.-uRain*.65);
  vec3 reflected=reflect(-v,n),specEnv=env(reflected);vec3 ambient=base*env(n)*(.55-.20*metal)+specEnv*(f0+(1.-f0)*pow(1.-nv,5.))*(1.-rough*.65)*.72;
+ if(uMaterial.w>1.5){ambient*=mix(.62,1.,texture2D(uMR,vUV).r);float contact=1.-.19*exp(-max(vWorld.y-.18,0.)*2.8)*(1.-horizontal);ambient*=contact;}
  float sh=shade(n);float windowMask=(1.-step(.48,abs(n.y)))*step(.035,vColor.b-vColor.r)*step(.34,vColor.g)*(1.-uMaterial.w);vec3 lit=ambient+(diffuse+F*D*G/(4.*nl*nv+.001))*solar*nl*sh;
- lit+=windowMask*(1.-uDay)*(.10+.28*step(.53,hash(floor(vWorld.xz*.35+vWorld.y))))*vec3(1.,.70,.37);lit+=uEmissive*pow(tex.rgb*max(vColor,vec3(.25)),vec3(1.5));float fog=1.-exp(-pow(d/max(uView,100.),1.55)*(1.65+uRain*.8));lit=mix(lit,pow(uFog,vec3(2.2))*.78,clamp(fog,0.,.97));
+ windowMask=max(windowMask,step(1.5,uMaterial.w)*(1.-step(.48,abs(n.y)))*step(.07,tex.b-tex.r)*step(.25,tex.g));lit+=windowMask*(1.-uDay)*(.10+.28*step(.53,hash(floor(vWorld.xz*.35+vWorld.y))))*vec3(1.,.70,.37);lit+=uEmissive*pow(tex.rgb*max(vColor,vec3(.25)),vec3(1.5));float fog=1.-exp(-pow(d/max(uView,100.),1.55)*(1.65+uRain*.8));lit=mix(lit,pow(uFog,vec3(2.2))*.78,clamp(fog,0.,.97));
  vec3 color=tonemap(lit*.92);color=mix(color,color*vec3(1.045,1.01,.955),.55);gl_FragColor=vec4(color,1.);
 }`;
 const shadowVS=transforms+`void main(){gl_Position=uVP*vec4(worldPosition(),1.);}`;

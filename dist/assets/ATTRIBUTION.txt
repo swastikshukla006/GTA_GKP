@@ -96,3 +96,16 @@ Conversion script: scripts/bundle_world.py. Downloadable adapted geographic
 database: assets/world/manifest.json and referenced files.
 
 Brand and app artwork supplied by the game owner, Swastik Shukla.
+
+VERSION 8 — PROJECT REALISM
+Original procedural architecture, color/normal/AO/roughness/metallic atlas,
+modelled NPCs, fictional shop interiors and public-space furniture authored
+for Gorakhpur Unleashed. Curated source footprint selections are reproduced
+by scripts/curate_landmarks.py; source map attribution above applies.
+Names / anchor-proximity matches are illustrative location references;
+they do not certify the actual architectural design or interior. The public
+rail station photo location reference is from Wikimedia Commons:
+https://commons.wikimedia.org/wiki/File:Front_gate_of_Gorakhpur_Junction_railway_station.jpg
+(SM7, photograph not bundled or used as texture). No proprietary Google Maps
+imagery was used. The city ambience is an original AI-generated sound effect,
+edited into a crossfaded, volume-adjusted loop; it is not a field recording.
