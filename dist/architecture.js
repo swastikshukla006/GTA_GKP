@@ -77,6 +77,7 @@ function geometry(b,profile,height,detail,triangles){
    for(let j=0;j<bays;j++){
     const l=j*bay,r=(j+1)*bay;
     F(l,r,bottom,top,0,s.wall,tint);
+    if(f===0&&e===front&&!profile.commercial&&profile.style!=='temple')F(l,r,bottom,Math.min(top,bottom+.28),.017,profile.style==='colony'?2:s.trim,[.72,.71,.65]);
     // Actual frontage geometry rather than identical box-model windows.
     const commercial=profile.commercial&&e===front&&f===0&&bay>1.25,glazed=profile.style==='mall'||profile.style==='terminal';
     const margin=bay*(glazed?.12:commercial?.07:.24),y0=bottom+storey*(commercial?.08:.29),y1=top-storey*(commercial?.22:.22);
@@ -85,8 +86,9 @@ function geometry(b,profile,height,detail,triangles){
     F(l+margin-.04,r-margin+.04,y0-.05,y1+.05,.025,s.trim,[.77,.77,.74]);
     // Shutters on some commercial bays; open-looking glazing on the rest.
     F(l+margin,r-margin,y0,y1,.052,commercial&&((j+Math.floor(profile.r*9))%3===0)?5:s.glass,white);
+    if(e===front&&!commercial&&profile.style==='colony'&&f===0&&bay>1.4&&j%2===0){F(l+margin,r-margin,bottom+.08,y1,.063,5,[.76,.71,.62]);F(l+margin-.06,r-margin+.06,y1,y1+.06,.12,s.trim)}
     if(detail>1||e===front){F((l+r)/2-.025,(l+r)/2+.025,y0,y1,.073,s.trim,[.65,.68,.67]);F(l+margin,r-margin,y0+(.48*(y1-y0)),y0+(.48*(y1-y0))+.035,.073,s.trim,[.72,.74,.74])}
-    if(detail>1&&f>0&&!glazed&&profile.r>.32&&j%2===0&&bay>1.5){const a0=l+margin-.10,a1=r-margin+.10;face(a,P(a0,y0-.12,.02),P(a1,y0-.12,.02),P(a1,y0-.12,.28),P(a0,y0-.12,.28),[0,1,0],s.trim);F(a0,a1,y0-.12,y0+.05,.28,s.trim);F(a0,a1,y0+.34,y0+.40,.26,s.trim)}
+    if(detail>1&&f>0&&!glazed&&profile.r>.32&&j%2===0&&bay>1.5){const a0=l+margin-.10,a1=r-margin+.10;face(a,P(a0,y0-.12,.02),P(a1,y0-.12,.02),P(a1,y0-.12,.28),P(a0,y0-.12,.28),[0,1,0],s.trim);F(a0,a1,y0-.12,y0+.05,.28,s.trim);F(a0,a1,y0+.34,y0+.40,.26,s.trim);for(let bar=a0+.13;bar<a1;bar+=.19)F(bar,Math.min(a1,bar+.025),y0+.04,y0+.34,.26,s.trim,[.55,.57,.56])}
    }
    // Horizontal slab bands and lintels distinguish levels.
    F(0,e.d,top-.08,top,.075,s.trim,tint);

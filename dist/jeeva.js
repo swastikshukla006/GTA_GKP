@@ -8,7 +8,7 @@ const names=['Aman','Riya','Kabir','Ananya','Vivek','Ishita','Rohan','Sana','Arj
 const surnames=['Verma','Singh','Mishra','Gupta','Khan','Yadav','Rai','Srivastava','Maurya','Pandey','Ansari','Kumar'];
 const careers=['student','shop assistant','mechanic','delivery worker','office worker','vendor','railway employee','teacher'];
 const hobbies=['cricket','reading','music','food','cycling','photography'];
-const eventTypes=new Set(['city.hour','city.day','weather.changed','citizen.met','social.message','social.friend','social.invite','social.meet','story.transaction','profile.updated']);
+const eventTypes=new Set(['city.hour','city.day','weather.changed','citizen.met','social.message','social.friend','social.invite','social.meet','story.transaction','profile.updated','life.activity','bank.transaction','phone.call','phone.report']);
 const integer=(v,min,max,fallback=min)=>Number.isSafeInteger(v)&&v>=min&&v<=max?v:fallback;
 const str=(v,max=80)=>typeof v==='string'?v.trim().replace(/[\x00-\x1f\x7f]/g,'').slice(0,max):'';
 const copy=v=>JSON.parse(JSON.stringify(v));
@@ -23,7 +23,7 @@ function roster(places,seed='gkp-v11'){
  }
  return res;
 }
-function routine(c,absolute,weather='clear'){
+function routine(c,absolute,weather='clear',places={}){
  const t=absolute%DAY,day=Math.floor(absolute/DAY),off=day%7===6,start=c.role==='student'?8*60:9*60+c.shift,end=c.role==='student'?14*60:17*60+c.shift;
  if(t<6*60||t>=22*60)return{activity:'sleeping',place:c.home};
  if(t<start-35)return{activity:'morning routine',place:c.home};
@@ -31,7 +31,9 @@ function routine(c,absolute,weather='clear'){
  if(t<end&&!off)return{activity:c.role==='student'?'studying':'working',place:c.work};
  if(t<end+45&&!off)return{activity:'returning home',place:c.home};
  if(weather==='rain')return{activity:'resting indoors',place:c.home};
- return{activity:'free time · '+c.interest,place:c.home};
+ const options=c.interest==='cricket'?['modi','madhuban']:c.interest==='food'?['golghar','civil']:c.interest==='photography'?['nauka','madhuban']:['madhuban','balvihar'];
+ const dest=options.filter(id=>places[id]).sort((a,b)=>{const h=places[c.home];return h?Math.hypot(places[a].x-h.x,places[a].z-h.z)-Math.hypot(places[b].x-h.x,places[b].z-h.z):0})[0];
+ return{activity:'free time · '+c.interest,place:dest||c.home};
 }
 function classify(input){
  const t=str(input,200).toLowerCase();
@@ -49,6 +51,10 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
  const citizens=roster(places,seed),validId=id=>citizens.has(id),validPlace=id=>!!places[id],fallbackHome=ZONES.find(validPlace)||'moh';
  const src=saved?.version===VERSION?saved:{},p=src.profile||{},l=src.ledger||{};
  let state={version:VERSION,minute:Number.isFinite(src.minute)&&src.minute>=0&&src.minute<MAX_DAY*DAY?src.minute:480,weather:['clear','cloudy','rain'].includes(src.weather)?src.weather:'clear',profile:{name:str(p.name,32)||'City resident',age:integer(p.age,10,100,18),home:validPlace(p.home)?p.home:fallbackHome},relations:{},messages:[],events:[],journal:[],invite:null,ledger:{balance:integer(l.balance,0,MAX_BALANCE,integer(Math.floor(legacyCash),0,MAX_BALANCE,0)),sequence:integer(l.sequence,0,1e9),entries:[],awards:[]}};
+ const life=src.life||{};state.life={hunger:integer(life.hunger,0,100,82),energy:integer(life.energy,0,100,90),thirst:integer(life.thirst,0,100,80),wellbeing:integer(life.wellbeing,0,100,75),count:integer(life.count,0,1e9),bank:integer(life.bank,0,MAX_BALANCE,0),pin:typeof life.pin==='string'&&/^\d{1,10}$/.test(life.pin)?life.pin:null,failed:integer(life.failed,0,3),lockedUntil:integer(life.lockedUntil,0,MAX_DAY*DAY),nextCall:integer(life.nextCall,0,MAX_DAY*DAY,Math.floor(state.minute)+10),calls:[],reports:[]};
+ const callDefs=[['mp','City MP office · fictional Ravi Kishan storyline','नमस्ते! शहर के पार्कों और बाजारों में स्थानीय गतिविधियाँ देखिए।','civic'],['police','City police · fictional','सड़क सुरक्षा का ध्यान रखिए। For non-emergency game reports use CityNet.','civic'],['employer','Local delivery company','नई डिलीवरी उपलब्ध हैं। Rider Hub पर काम देखिए।','work'],['unknown','Unknown caller · simulated scam','This is a fictional scam scenario. Never share your PIN or OTP. Refuse or report the caller.','scam']];
+ for(const c of Array.isArray(life.calls)?life.calls.slice(-20):[]){if(c&&callDefs.some(d=>d[0]===c.kind)&&['ringing','answered','declined','reported','missed'].includes(c.status)&&Number.isSafeInteger(c.at))state.life.calls.push({id:str(c.id,80),kind:c.kind,status:c.status,at:c.at})}
+ for(const r of Array.isArray(life.reports)?life.reports.slice(-20):[])if(r&&['scam','traffic','service','bug'].includes(r.kind)&&str(r.note,180))state.life.reports.push({kind:r.kind,note:str(r.note,180),at:integer(r.at,0,MAX_DAY*DAY)});
  let clock=state.minute,lastHour=Math.floor(clock/60),lastDay=Math.floor(clock/DAY),seq=0;
  for(const [id,r] of Object.entries(src.relations||{})){if(!validId(id)||!r||typeof r!=='object')continue;state.relations[id]={meetings:integer(r.meetings,0,100000),trust:integer(r.trust,0,100),last:integer(r.last,0,MAX_DAY*DAY),lastTrust:integer(r.lastTrust,-1,MAX_DAY*DAY,-1),friend:!!r.friend}}
  for(const m of Array.isArray(src.messages)?src.messages.slice(-120):[])if(m&&validId(m.npc)&&['player','npc'].includes(m.from)&&str(m.text,250))state.messages.push({npc:m.npc,from:m.from,text:str(m.text,250),at:integer(m.at,0,MAX_DAY*DAY)});
@@ -68,13 +74,15 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
   if(state.invite&&['offered','accepted'].includes(state.invite.status)&&clock>=state.invite.expires)state.invite.status='expired';
   const day=Math.floor(clock/DAY),hour=Math.floor(clock/60);
   if(day!==lastDay){lastDay=day;pulse('city.day','Day '+(day+1),{day})}
-  if(hour!==lastHour){lastHour=hour;pulse('city.hour','City schedules updated',{hour:hour%24});
+  if(hour!==lastHour){lastHour=hour;for(const k of ['hunger','thirst','energy'])state.life[k]=Math.max(0,state.life[k]-(k==='energy'?2:4));pulse('city.hour','City schedules updated',{hour:hour%24});
    if(hour%24===16&&(!state.invite||!['offered','accepted'].includes(state.invite.status))){const friend=Object.keys(state.relations).find(id=>relation(id).friend);if(friend)offer(friend)}
   }
+  for(const c of state.life.calls)if(c.status==='ringing'&&clock-c.at>=15)c.status='missed';
+  if(clock>=state.life.nextCall){const d=callDefs[Math.floor(clock/80)%callDefs.length];const c={id:'call:'+Math.floor(clock),kind:d[0],status:'ringing',at:Math.floor(clock)};state.life.calls=limit([...state.life.calls,c],20);state.life.nextCall=Math.floor(clock)+80; pulse('phone.call','Incoming call: '+d[1],{kind:d[0]})}
   return clock%DAY;
  }
- function meet(id){if(!validId(id))return null;const c=citizens.get(id),r=relation(id);if(!r.meetings||clock-r.last>=10){r.meetings++;r.last=Math.floor(clock);state.relations[id]=r;pulse('citizen.met','Met '+c.name,{npc:id},r.meetings===1)}return {...c,...routine(c,clock,state.weather),relationship:copy(r)}}
- function talk(id,input,remote=false){if(!validId(id)||!relation(id).meetings)return{ok:false,text:'Meet this resident in the city first.'};const c=citizens.get(id),r=relation(id),intent=classify(input),s=routine(c,clock,state.weather);let text;
+ function meet(id){if(!validId(id))return null;const c=citizens.get(id),r=relation(id);if(!r.meetings||clock-r.last>=10){r.meetings++;r.last=Math.floor(clock);state.relations[id]=r;pulse('citizen.met','Met '+c.name,{npc:id},r.meetings===1)}return {...c,...routine(c,clock,state.weather,places),relationship:copy(r)}}
+ function talk(id,input,remote=false){if(!validId(id)||!relation(id).meetings)return{ok:false,text:'Meet this resident in the city first.'};const c=citizens.get(id),r=relation(id),intent=classify(input),s=routine(c,clock,state.weather,places);let text;
   if(intent==='greet')text='नमस्ते! '+(s.activity==='sleeping'?'Taking a rest.':'कैसे हो? I am '+s.activity+' today.');
   else if(intent==='friend'){if(r.trust>=12){if(!r.friend){r.friend=true;pulse('social.friend','Became friends with '+c.name,{npc:id},true)}text='बिल्कुल दोस्त! अब फोन पर बात कर सकते हैं।';}else text='पहले थोड़ी पहचान हो जाए। Talk to me again sometime.';}
   else if(intent==='job')text='I am a '+c.role+'. Try the existing Rider Hub or a nearby street vendor for delivery work.';
@@ -91,13 +99,24 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
  function finishMeet(position){const v=state.invite;if(!v||v.status!=='accepted'||clock>=v.expires||!position||!Number.isFinite(position.x)||!Number.isFinite(position.z))return false;const p=places[v.place];if(!p||Math.hypot(p.x-position.x,p.z-position.z)>13)return false;v.status='done';const r=relation(v.npc);r.trust=Math.min(100,r.trust+12);state.relations[v.npc]=r;message(v.npc,'npc','बहुत बढ़िया! Thanks for coming to meet me.');pulse('social.meet','Met '+citizens.get(v.npc).name+' at '+p.name,{npc:v.npc,place:v.place},true);return true}
  function transaction(delta,label,awardId=null){const l=state.ledger;if(!Number.isSafeInteger(delta)||delta===0||Math.abs(delta)>100000||l.balance+delta<0||l.balance+delta>MAX_BALANCE)return false;if(awardId!==null&&(!str(awardId,100)||l.awards.includes(awardId)))return false;
   const id=awardId||'tx:'+((l.sequence+=1));if(awardId)l.awards=limit([...l.awards,awardId],500);l.balance+=delta;l.entries=limit([...l.entries,{id,delta,balance:l.balance,label:str(label,80)||'Story transaction',at:Math.floor(clock)}],100);pulse('story.transaction',str(label,80),{delta,balance:l.balance},false);return true}
- function resetStoryLedger(){state.ledger={balance:0,sequence:0,entries:[],awards:[]};return true}
+ function resetStoryLedger(){state.ledger={balance:0,sequence:0,entries:[],awards:[]};state.life.bank=0;return true}
  function profile(form){const name=str(form?.name,32),age=Number(form?.age),home=form?.home;if(!name||!Number.isSafeInteger(age)||age<10||age>100||!validPlace(home))return false;state.profile={name,age,home};pulse('profile.updated','Updated fictional character profile',{},true);return true}
- function chooseCitizen(position,excluded=[]){if(!position||!Number.isFinite(position.x)||!Number.isFinite(position.z))return null;const skip=new Set(excluded);let best=null,bestScore=Infinity;for(const c of citizens.values()){if(skip.has(c.id))continue;const r=routine(c,clock,state.weather);if(r.activity==='sleeping'||r.activity==='resting indoors')continue;const p=places[r.place];if(!p)continue;const d=Math.hypot(p.x-position.x,p.z-position.z);const score=d+hash(c.id+':'+Math.floor(clock/60))%20;if(score<bestScore){bestScore=score;best=c}}return best?.id||null}
- function citizen(id){const c=citizens.get(id);return c?{...c,...routine(c,clock,state.weather),relationship:copy(relation(id))}:null}
+ function chooseCitizen(position,excluded=[]){if(!position||!Number.isFinite(position.x)||!Number.isFinite(position.z))return null;const skip=new Set(excluded);let best=null,bestScore=Infinity;for(const c of citizens.values()){if(skip.has(c.id))continue;const r=routine(c,clock,state.weather,places);if(r.activity==='sleeping'||r.activity==='resting indoors')continue;const p=places[r.place];if(!p)continue;const d=Math.hypot(p.x-position.x,p.z-position.z);const score=d+hash(c.id+':'+Math.floor(clock/60))%20;if(score<bestScore){bestScore=score;best=c}}return best?.id||null}
+ function citizen(id){const c=citizens.get(id);return c?{...c,...routine(c,clock,state.weather,places),relationship:copy(relation(id))}:null}
+ const actions={pray:[0,0,0,12],sit:[0,9,0,4],cricket:[-7,-8,-8,15],food:[24,0,5,5],drink:[3,0,28,4],rest:[8,35,4,8],boat:[-2,-4,-2,15],zoo:[-4,-4,-5,12],help:[0,0,0,6],visit:[0,0,0,3],repair:[0,0,0,3]};
+ function perform(action,label=action,price=0){const a=actions[action];if(!a||!Number.isSafeInteger(price)||price<0||price>5000)return false;if(price&&!transaction(-price,'Activity: '+str(label,50)))return false;for(const [i,k] of ['hunger','energy','thirst','wellbeing'].entries())state.life[k]=Math.max(0,Math.min(100,state.life[k]+a[i]));state.life.count++;pulse('life.activity',str(label,80),{},true);return true}
+ function businessOpen(start,end,weatherSensitive=false){const h=(clock%DAY)/60;return (start<=end?h>=start&&h<end:h>=start||h<end)&&(!weatherSensitive||state.weather!=='rain')}
+ function pinHash(p){return String(hash(seed+':local-game-pin:'+p))}
+ function bank(action,amount,pin,oldPin=''){const l=state.life;if(clock<l.lockedUntil)return{ok:false,text:'Game PIN temporarily locked. Try again after 10 game minutes.'};if(!/^\d{4}$/.test(String(pin)))return{ok:false,text:'Use a fictional 4-digit GAME PIN, never a real PIN.'};if(action==='set'){if(l.pin&&l.pin!==pinHash(oldPin))return{ok:false,text:'Incorrect old game PIN.'};l.pin=pinHash(pin);l.failed=0;return{ok:true,text:'Local game PIN saved.'}}
+ if(!l.pin)return{ok:false,text:'Set a fictional game PIN first.'};if(l.pin!==pinHash(pin)){if(++l.failed>=3){l.lockedUntil=Math.floor(clock)+10;l.failed=0}return{ok:false,text:'Incorrect game PIN.'}}l.failed=0;
+ if(!Number.isSafeInteger(amount)||amount<1||amount>100000)return{ok:false,text:'Enter valid whole game credits.'};
+ if(action==='deposit'&&l.bank+amount<=MAX_BALANCE&&transaction(-amount,'Bank deposit'))l.bank+=amount;else if(action==='withdraw'&&amount<=l.bank&&transaction(amount,'ATM withdrawal'))l.bank-=amount;else if(action==='pay'&&amount<=l.bank){l.bank-=amount;pulse('bank.transaction','Paid fictional City Services ₹'+amount,{},true)}else return{ok:false,text:'Insufficient credits or invalid request.'};pulse('bank.transaction','Game bank: '+action+' ₹'+amount,{},true);return{ok:true,text:'Virtual transaction complete.'}}
+ function callAction(id,action){const c=state.life.calls.find(v=>v.id===id);if(!c||c.status!=='ringing'||!['answered','declined','reported'].includes(action))return false;c.status=action;if(action==='reported')report('scam','Reported simulated suspicious caller');return true}
+ function report(kind,note){if(!['scam','traffic','service','bug'].includes(kind)||!str(note,180))return false;state.life.reports=limit([...state.life.reports,{kind,note:str(note,180),at:Math.floor(clock)}],20);pulse('phone.report','Local '+kind+' report recorded',{},true);return true}
+ function lifeDashboard(){const {pin,...l}=state.life;return {...copy(l),hasPin:!!pin,calls:l.calls.map(c=>{const d=callDefs.find(d=>d[0]===c.kind);return {...c,name:d[1],text:d[2],category:d[3]}})}}
  function snapshot(){return copy(state)}
- function dashboard(){const summary={};for(const c of citizens.values()){const a=routine(c,clock,state.weather).activity;summary[a]=(summary[a]||0)+1}return{day:Math.floor(clock/DAY)+1,minute:Math.floor(clock%DAY),weather:state.weather,population:citizens.size,activities:summary,profile:copy(state.profile),contacts:Object.keys(state.relations).map(citizen),invite:copy(state.invite),messages:copy(state.messages),journal:copy(state.journal),events:copy(state.events),ledger:copy(state.ledger)}}
- return{tick,subscribe,meet,talk,offer,inviteAction,finishMeet,profile,chooseCitizen,citizen,snapshot,dashboard,transaction,resetStoryLedger,balance:()=>state.ledger.balance,minute:()=>clock%DAY,absoluteMinute:()=>clock,day:()=>Math.floor(clock/DAY)+1,invitation:()=>copy(state.invite)};
+ function dashboard(){const summary={};for(const c of citizens.values()){const a=routine(c,clock,state.weather,places).activity;summary[a]=(summary[a]||0)+1}return{day:Math.floor(clock/DAY)+1,minute:Math.floor(clock%DAY),weather:state.weather,population:citizens.size,activities:summary,profile:copy(state.profile),contacts:Object.keys(state.relations).map(citizen),invite:copy(state.invite),messages:copy(state.messages),journal:copy(state.journal),events:copy(state.events),ledger:copy(state.ledger),life:lifeDashboard()}}
+ return{perform,businessOpen,bank,callAction,report,lifeDashboard,tick,subscribe,meet,talk,offer,inviteAction,finishMeet,profile,chooseCitizen,citizen,snapshot,dashboard,transaction,resetStoryLedger,balance:()=>state.ledger.balance,minute:()=>clock%DAY,absoluteMinute:()=>clock,day:()=>Math.floor(clock/DAY)+1,invitation:()=>copy(state.invite)};
 }
 globalThis.GKPJeeva=Object.freeze({create,roster,routine,classify,DAY,VERSION});if(typeof window!=='undefined')window.GKPJeeva=globalThis.GKPJeeva;
 })();
