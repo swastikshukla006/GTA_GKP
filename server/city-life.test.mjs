@@ -17,3 +17,8 @@ test('JEEVA schedules, needs, virtual PIN/ATM, calls and reports persist with no
  j.tick(10,'clear');const call=j.lifeDashboard().calls[0];assert.ok(call);assert.equal(j.callAction(call.id,'answered'),true);assert.equal(j.callAction(call.id,'answered'),false);assert.equal(j.report('scam','Fake in-game caller'),true);assert.equal(j.report('invalid','bad'),false);
  const saved=j.snapshot(),loaded=J.create({places,saved});assert.equal(loaded.balance(),430);assert.equal(loaded.lifeDashboard().bank,20);assert.equal(loaded.lifeDashboard().reports.length,1);assert.equal(loaded.lifeDashboard().calls[0].status,'answered');assert.equal(loaded.lifeDashboard().hasPin,true);assert.equal(loaded.lifeDashboard().pin,undefined);assert.ok(events.some(e=>e.type==='phone.call'));
 });
+test('offline neural fallback recognizes short local requests and rejects unseen text',async()=>{
+ const c=vm.createContext({window:{}});
+ for(const f of ['intent','jeeva'])vm.runInContext(await readFile(new URL('../dist/'+f+'.js',import.meta.url),'utf8'),c);
+ for(const [s,label] of [['bhook lagi','food'],['good morning','greet'],['zoo','zoo'],['bank balance','bank'],['नाव चलाना','boating'],['xyzabc','unknown']])assert.equal(c.window.GKPJeeva.classify(s),label)
+});

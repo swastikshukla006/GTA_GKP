@@ -467,9 +467,9 @@ function navTarget(){return waypoint||meetingTarget()||(streetJob?{...places[str
 function nearNodes(x,z,mode='any',limit=1){const nearby=new Set();for(const k of nearbyBuckets(x,z,120))for(const r of roadBuckets.get(k)||[])for(const v of [r.a,r.b])nearby.add(v);const R=window.GKPRouting;return [...(nearby.size?nearby:nodes.values())].filter(v=>v.edges.some(r=>mode==='out'?R.canLeave(r,v,false):mode==='in'?R.canArrive(r,v,false):R.allowed(r,true))).map(v=>({v,d:(v.x-x)**2+(v.z-z)**2})).sort((a,b)=>a.d-b.d).slice(0,limit).map(a=>a.v)}
 function nearNode(x,z,mode='any'){return nearNodes(x,z,mode,1)[0]||null}
 function connectedRoute(x,z,tx,tz,walk){const aa=nearNodes(x,z,walk?'any':'out',3),bb=nearNodes(tx,tz,walk?'any':'in',3);for(const a of aa)for(const b of bb){const path=window.GKPRouting.find(a,b,nodes,walk);if(path.length>1||a===b&&path.length)return path}return[]}
-function routeTo(t){if(!t)return [];const walk=!player.car,a=nearNode(player.x,player.z,walk?'any':'out'),b=nearNode(t.x,t.z,walk?'any':'in');if(!a||!b)return[];
-if(gpsCache&&gpsCache.a===a.key&&gpsCache.b===b.key&&gpsCache.walk===walk)return gpsCache.path;
-const path=connectedRoute(player.x,player.z,t.x,t.z,walk);gpsCache={a:a.key,b:b.key,walk,path};return path}
+function routeTo(t){if(!t)return [];const walk=!player.car;
+if(gpsCache&&gpsCache.tx===t.x&&gpsCache.tz===t.z&&gpsCache.walk===walk&&dist(gpsCache.x,gpsCache.z)<3)return gpsCache.path;
+const path=connectedRoute(player.x,player.z,t.x,t.z,walk);gpsCache={x:player.x,z:player.z,tx:t.x,tz:t.z,walk,path};return path}
 
 function meters(d){const m=Math.round(d*WORLD_SCALE);return m>=1000?(m/1000).toFixed(m>=10000?1:2)+' km':m+' m'}
 function travelTo(l){if(!l)return;if(boatTrip)endBoat();if(hiredRide)finishRide('Ride ended before fast travel');activeInterior=null;ensureChunks(l.x,l.z,180);let x=l.x,z=l.z;for(let d=0;d<50&&worldBlocked(x,z,1.3);d+=5){let a=d*1.4;x=l.x+Math.cos(a)*d;z=l.z+Math.sin(a)*d}if(worldBlocked(x,z,1.3)){toast('This location is not accessible. Choose another landmark.');return}
@@ -480,7 +480,7 @@ function move(x,z,r){const usable=(a,b)=>!blocked(a,b,r)&&(Math.abs(playerLevel)
 const keys={};const key=k=>keys[k]===true;let toastT;
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),2700)}
 function nearest(range=9){let a=null,m=Infinity;for(const v of vehicles){if(v.hired)continue;const d=dist(v.x,v.z);if(d<m&&Math.abs((v.r?roadLevel(v.r,v.x,v.z):surfaceLevel(v.x,v.z,0))-playerLevel)<2.1){m=d;a=v}}return m<range?a:null}
-function toggleVehicle(){if(!begun||paused||activeInterior)return;if(hiredRide){finishRide('Ride stopped');return}if(player.car){const v=player.car;if(Math.abs(player.speed)>2){toast('Stop before exiting your vehicle');return}const radius=vehicleSpecs[v.model].width*.5+.75;let spot=null;for(const side of [1,-1])for(const back of [0,-.8,.8]){const x=v.x+Math.cos(v.yaw)*radius*side+Math.sin(v.yaw)*back,z=v.z-Math.sin(v.yaw)*radius*side+Math.cos(v.yaw)*back;if(!spot&&!blocked(x,z,.48))spot={x,z}}if(!spot){toast('Move to an open space before exiting.');return}v.speed=0;v.r=roadNear(v.x,v.z).r;player.car=null;Object.assign(player,spot,{speed:0});playPose('exit',.7);toast('On foot');}else{const v=nearest();if(!v){toast('Walk within 9 metres of a parked vehicle. Look for the vehicle button.');return}if(Math.abs(v.speed)>1){toast('Wait for the vehicle to stop');return}player.car=v;player.x=v.x;player.z=v.z;player.yaw=v.yaw;player.speed=0;playPose('enter',.6);toast('Driving • '+v.kind)}footVX=footVZ=0;cameraYaw=player.yaw;cameraPos=null;orbitOffset=0;gpsCache=null;save();hud()}
+function toggleVehicle(){if(!begun||paused||activeInterior||boatTrip)return;if(hiredRide){finishRide('Ride stopped');return}if(player.car){const v=player.car;if(Math.abs(player.speed)>2){toast('Stop before exiting your vehicle');return}const radius=vehicleSpecs[v.model].width*.5+.75;let spot=null;for(const side of [1,-1])for(const back of [0,-.8,.8]){const x=v.x+Math.cos(v.yaw)*radius*side+Math.sin(v.yaw)*back,z=v.z-Math.sin(v.yaw)*radius*side+Math.cos(v.yaw)*back;if(!spot&&!blocked(x,z,.48))spot={x,z}}if(!spot){toast('Move to an open space before exiting.');return}v.speed=0;v.r=roadNear(v.x,v.z).r;player.car=null;Object.assign(player,spot,{speed:0});playPose('exit',.7);toast('On foot');}else{const v=nearest();if(!v){toast('Walk within 9 metres of a parked vehicle. Look for the vehicle button.');return}if(Math.abs(v.speed)>1){toast('Wait for the vehicle to stop');return}player.car=v;player.x=v.x;player.z=v.z;player.yaw=v.yaw;player.speed=0;playPose('enter',.6);toast('Driving • '+v.kind)}footVX=footVZ=0;cameraYaw=player.yaw;cameraPos=null;orbitOffset=0;gpsCache=null;save();hud()}
 const shopHours=()=>jeeva.businessOpen(8,22);
 function nearbyShop(){if(player.car)return null;let nearest=null,d=4.2;for(const k of nearbyBuckets(player.x,player.z,8))for(const shop of chunks.get(k)?.shops||[]){const v=dist(shop.x,shop.z);if(v<d){nearest=shop;d=v}}return nearest}
 // Story street economy is deliberately local and separate from authenticated online balances.
@@ -583,7 +583,7 @@ function shopRoom(){if(interiorMesh)return interiorMesh;const a=[];
 function visitShop(shop){if(!(shop.type?activityOpen(shop):shopHours())){toast('दुकान बंद है • Open 08:00–22:00 (game time)');return}
  activeInterior={shop,x:0,z:-3.6,yaw:0,moving:false};clearKeys();toast('Enter shop • Walk to counter, E to order');syncCityAudio()
 }
-function leaveInterior(){activeInterior=null;cameraPos=null;$('game').classList.toggle('flight-active',false);clearKeys();toast('Back on the street')}
+function leaveInterior(){activeInterior=null;hud();cameraPos=null;$('game').classList.toggle('flight-active',false);clearKeys();toast('Back on the street')}
 function openShopCounter(shop){
  paused=true;clearKeys();$('panel').classList.remove('hidden');$('panelKicker').textContent='NEIGHBOURHOOD SHOP';const p=$('panelContent');p.replaceChildren();const h=document.createElement('h2');h.textContent=shop.name;p.append(h);const desc=document.createElement('p');desc.textContent='नमस्ते भैया! • Fictional shop inventory · Story wallet ₹'+cash;p.append(desc);
  for(const [item,price] of (shop.kind==='restaurant'?[['Masala chai',30],['Veg thali',160],['Paneer snack',90],['Cold coffee',95],['Water bottle',20]]:[['Masala chai',10],['Water bottle',20],['Samosa',15],['Chips',20]])){const b=document.createElement('button');b.className='outline';b.textContent=item+' · ₹'+price;b.addEventListener('click',()=>{if(!doFoodPurchase(item,price,true)){toast('Not enough story credits');return}desc.textContent='Purchased '+item+' • Story wallet ₹'+cash;toast('धन्यवाद भैया!');hidePanel();playPose(foodPose(item)||'eat',3)});p.append(b)}const back=document.createElement('button');back.className='play';back.textContent=activeInterior?'BACK TO SHOP':'BACK TO STREET';back.onclick=hidePanel;p.append(back)
@@ -617,9 +617,9 @@ function performFood(action,item,price){if(!jeeva.perform(action,'Bought '+item,
 function openCityActivity(site){if(!activityOpen(site)){const [a,b]=hours[site.type];toast('Closed · '+a+':00–'+b+':00, or weather restriction');return false}const p=activityPanel(site.name,site.verified+' · fictional activity and prices; game credits only. Story wallet ₹'+cash);const act=(title,action,price,pose)=>streetButton(p,title+(price?' · ₹'+price:''),()=>performActivity(action,title,price,pose),true);
  switch(site.type){
  case 'temple':act('Quiet prayer / प्रणाम','pray',0,'pray');act('Offer flowers','pray',10,'pray');break;
- case 'park':act('Sit on a bench','sit',0,'sit');act('Relax / enjoy the park','visit',0,'sit');if(clearActivity(site.x,site.z,3))act('Practice a cricket shot','cricket',0,'cricket');break;
- case 'cricket':act('Join local cricket practice','cricket',0,'cricket');act('Watch a game','sit',0,'sit');break;
- case 'zoo':act('Visit simulated zoo exhibit','zoo',30,'sit');act('Take a picture outside','visit',0,null);break;
+ case 'park':streetButton(p,'PLAY BADMINTON · FIRST TO 5',()=>recreation('badminton'),true);act('Sit on a bench','sit',0,'sit');act('Relax / enjoy the park','visit',0,'sit');if(clearActivity(site.x,site.z,3))act('Practice a cricket shot','cricket',0,'cricket');break;
+ case 'cricket':streetButton(p,'PLAY A SIX-BALL OVER',()=>recreation('cricket'),true);act('Join local cricket practice','cricket',0,'cricket');act('Watch a game','sit',0,'sit');break;
+ case 'zoo':streetButton(p,'EXPLORE THREE HABITATS · ₹30',()=>recreation('zoo'),true);break;
  case 'boat':streetButton(p,'Hire paddle boat · ₹50',()=>startBoat(site),true);act('Watch the lake','sit',0,'sit');break;
  case 'restaurant':case 'market':streetButton(p,'ENTER ORIGINAL INTERIOR',()=>{hidePanel();visitShop({...site,kind:site.type==='restaurant'?'restaurant':'shop'})},true);act('Chai','drink',10,'drink');act('Chips','food',20,'eat');if(site.type==='market')act('Tobacco-free sweet paan','food',15,'eat');break;
  case 'hotel':act('Rest at fictional guest house','rest',80,'sit');break;
@@ -629,13 +629,16 @@ function openCityActivity(site){if(!activityOpen(site)){const [a,b]=hours[site.t
  case 'dealer':for(const [m,label,price] of [[6,'Scooter',250],[10,'Motorcycle',350],[0,'Sedan',500]])streetButton(p,'Hire '+label+' · ₹'+price,()=>{const r=nearNode(site.x,site.z,'out')?.edges.find(e=>window.GKPRouting.allowed(e,false));if(!r||!r.len)return toast('No accessible vehicle bay');const dir=r.oneway||1,t=clamp((site.x-r.a.x)*r.dx+(site.z-r.a.z)*r.dz,0,r.len),x=r.a.x+r.dx*t+r.dz*r.width*.35*dir,z=r.a.z+r.dz*t-r.dx*r.width*.35*dir;if(worldBlocked(x,z,.7)||vehicles.some(v=>Math.hypot(v.x-x,v.z-z)<3))return toast('Vehicle bay occupied');if(performActivity('visit','Hired '+label,price)){vehicles.push({x,z,yaw:Math.atan2(r.dx*dir,r.dz*dir),model:m,kind:label,speed:0});toast('Vehicle waiting at the curb · F to enter')}});break;
  default:act('Visit public place','visit',0,'sit');
  }streetButton(p,'BACK TO STREET',hidePanel);return true}
-function tryActivity(){if(!begun||paused||activeInterior)return false;if(boatTrip){endBoat();return true}if(player.car)return false;if(autoOffer){openAutoOffer();return true}const site=nearbyActivity();if(!site)return false;return openCityActivity(site)}
+function tryActivity(){if(!paused&&['cricket','badminton','zoo'].includes(activeInterior?.type)){leaveInterior();return true}if(!begun||paused||activeInterior)return false;if(boatTrip){endBoat();return true}if(player.car)return false;if(autoOffer){openAutoOffer();return true}
+ const venue=[places.modi,places.madhuban,places.zoo].find(l=>l&&dist(l.x,l.z)<55);
+ if(venue)return openCityActivity({...venue,type:placeRules[venue.kind],verified:venue.accuracy});
+ const site=nearbyActivity();if(!site)return false;return openCityActivity(site)}
 function showNearbyActivities(){if(!begun||paused||activeInterior)return;const p=activityPanel('Nearby city activities','Follow the mapped roads to a public activity. Named anchors are geographic; other activities are simulated.');const nearby=sitesNear(player.x,player.z,220);for(const a of nearby.slice(0,14))streetButton(p,a.name+' · '+Math.round(dist(a.x,a.z))+' m'+(activityOpen(a)?'':' · closed'),()=>{waypoint={...a,label:a.name.toUpperCase()};gpsCache=null;hidePanel();toast('Activity route set')});if(!nearby.length)streetButton(p,'Open city map',()=>showPanel('map'));streetButton(p,'BACK',hidePanel)}
 function updateAutoOffer(dt){if(!begun||player.car||boatTrip||activeInterior||player.speed>.4||currentPose()||roadNear(player.x,player.z).d>2){roadWait=0;if(autoOffer){autoOffer.v.offerUntil=0;autoOffer=null}return}roadWait+=dt;if(autoOffer){if(elapsed>autoOffer.until||dist(autoOffer.v.x,autoOffer.v.z)>17){autoOffer.v.offerUntil=0;autoOffer=null}return}if(roadWait<7||elapsed-lastAutoOffer<35)return;const v=traffic.find(v=>[5,9].includes(v.model)&&dist(v.x,v.z)<13&&dist(v.x,v.z)>2&&Math.abs(roadLevel(v.r,v.x,v.z)-playerLevel)<1);if(v){v.offerUntil=elapsed+14;autoOffer={v,until:elapsed+14};lastAutoOffer=elapsed;toast('ऑटो वाला: भैया, कहाँ चलना है? • X to hire');if(window.GKPSettings.get().sound!==false&&window.GKPSettings.get().vendorVoice!==false){try{if(typeof speechSynthesis!=='undefined'&&!speechSynthesis.speaking){const voice=speechSynthesis.getVoices().find(v=>v.localService&&/^hi/i.test(v.lang));if(voice){const u=new SpeechSynthesisUtterance('भैया, कहाँ चलना है?');u.voice=voice;u.lang='hi-IN';speechSynthesis.speak(u)}}}catch{}}}}
 function openAutoOffer(){const offer=autoOffer;if(!offer)return;const panel=activityPanel('Auto-rickshaw ride','भैया, कहाँ चलना है? Choose a destination. F to stop the ride.');for(const dest of ['moh','kauwa','station','golghar','civil','padley','nauka'].map(id=>places[id]).filter(p=>p&&dist(p.x,p.z)>25).sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z)).slice(0,5)){const fare=Street.fare(dist(dest.x,dest.z));streetButton(panel,dest.name+' · ₹'+fare,()=>{if(startRide(dest,fare)){offer.v.offerUntil=0;autoOffer=null}})}streetButton(panel,'NO THANKS',()=>{offer.v.offerUntil=0;autoOffer=null;hidePanel()})}
 function playPose(kind,seconds){activityPose={kind,until:elapsed+seconds};footVX=footVZ=0;player.speed=0}
 function currentPose(){return activityPose&&elapsed<activityPose.until?activityPose.kind:null}
-function poseMesh(kind){if(!kind)return null;if(kind==='enter'||kind==='exit')kind='sit';const phase=['eat','drink','cricket'].includes(kind)?Math.floor(elapsed*5)%5:0,key=kind+':'+phase;if(poseMeshes.has(key))return poseMeshes.get(key);const a=[],skin='#bd8966',shirt='#557d86',pants='#314454',seated=kind==='sit',y=seated?-.32:0,handUp=phase>=2,sw=kind==='cricket'?Math.sin(phase/5*TAU):0;ellipsoid(a,0,.84+y,0,.22,.18,.14,pants);ellipsoid(a,0,1.18+y,0,.27,.34,.155,shirt);ellipsoid(a,0,1.66+y,.02,.145,.194,.14,skin);ellipsoid(a,0,1.78+y,-.035,.15,.10,.14,'#2e2c29');for(const side of [-1,1]){const hip=[side*.12,.84+y,0],knee=[side*.12,seated?.48:.46,seated?.35:0],ankle=[side*.12,.11,seated?.4:0],shoulder=[side*.24,1.37+y,0];let elbow=[side*.30,1.07+y,.12],wrist=[side*.27,.85+y,.23];if(kind==='pray'){elbow=[side*.23,1.13,.19];wrist=[side*.035,1.39,.25]}if((kind==='eat'||kind==='drink')&&side===1){elbow=[.25,1.24,.18];wrist=[.10,handUp?1.59:1.26,.24]}if(kind==='cricket'){elbow=[side*.25+sw*.18,1.19,.17];wrist=[sw*.45+side*.06,1.2,.30]}limb(a,hip,knee,.10,.083,pants);limb(a,knee,ankle,.083,.065,pants);ellipsoid(a,ankle[0],.07,ankle[2]+.06,.083,.055,.13,'#252a2b');limb(a,shoulder,elbow,.078,.061,shirt);limb(a,elbow,wrist,.057,.045,skin);ellipsoid(a,...wrist,.048,.07,.053,skin,4,6);if(side===1&&kind==='drink')cylinder(a,wrist[0],wrist[1]-.04,wrist[2]+.06,.045,.10,'#bf9768',8);if(side===1&&kind==='eat')ellipsoid(a,wrist[0],wrist[1]+.025,wrist[2]+.06,.056,.045,.055,'#c6a05d');if(side===1&&kind==='cricket')limb(a,wrist,[wrist[0]+sw*.60,wrist[1]-.65,wrist[2]+.32],.045,.06,'#bba078')};const m=mesh(a);poseMeshes.set(key,m);return m}
+function poseMesh(kind,clock=elapsed){if(!kind)return null;if(kind==='enter'||kind==='exit')kind='sit';const phase=['eat','drink','cricket','racket'].includes(kind)?Math.floor(clock*12)%12:0,key=kind+':'+phase;if(poseMeshes.has(key))return poseMeshes.get(key);const a=[],skin='#bd8966',shirt='#557d86',pants='#314454',seated=kind==='sit',y=seated?-.32:0,handUp=.5-.5*Math.cos(phase*TAU/12),sw=kind==='cricket'?Math.sin(phase/12*TAU):0;ellipsoid(a,0,.84+y,0,.22,.18,.14,pants);ellipsoid(a,0,1.18+y,0,.27,.34,.155,shirt);ellipsoid(a,0,1.66+y,.02,.145,.194,.14,skin);ellipsoid(a,0,1.78+y,-.035,.15,.10,.14,'#2e2c29');for(const side of [-1,1]){const hip=[side*.12,.84+y,0],knee=[side*.12,seated?.48:.46,seated?.35:0],ankle=[side*.12,.11,seated?.4:0],shoulder=[side*.24,1.37+y,0];let elbow=[side*.30,1.07+y,.12],wrist=[side*.27,.85+y,.23];if(kind==='pray'){elbow=[side*.23,1.13,.19];wrist=[side*.035,1.39,.25]}if((kind==='eat'||kind==='drink')&&side===1){elbow=[.25,1.24,.18];wrist=[.17-handUp*.11,1.21+.38*handUp,.34-.16*handUp]}if(kind==='racket'&&side===1){elbow=[.38,1.3,.15];wrist=[.32,1+.43*handUp,.32]}if(kind==='cricket'){elbow=[side*.25+sw*.18,1.19,.17];wrist=[sw*.45+side*.06,1.2,.30]}limb(a,hip,knee,.10,.083,pants);limb(a,knee,ankle,.083,.065,pants);ellipsoid(a,ankle[0],.07,ankle[2]+.06,.083,.055,.13,'#252a2b');limb(a,shoulder,elbow,.078,.061,shirt);limb(a,elbow,wrist,.057,.045,skin);ellipsoid(a,...wrist,.048,.07,.053,skin,4,6);if(side===1&&kind==='drink')cylinder(a,wrist[0],wrist[1]-.04,wrist[2]+.06,.045,.10,'#bf9768',8);if(side===1&&kind==='eat')ellipsoid(a,wrist[0],wrist[1]+.025,wrist[2]+.06,.056,.045,.055,'#c6a05d');if(side===1&&kind==='cricket')limb(a,wrist,[wrist[0]+sw*.60,wrist[1]-.65,wrist[2]+.32],.045,.06,'#bba078')};const m=mesh(a);poseMeshes.set(key,m);return m}
 function restaurantRoom(){if(restaurantMesh)return restaurantMesh;const a=[];box(a,0,-.12,0,8,.12,9,'#d4c7ae');for(const x of [-4,4])box(a,x,0,0,.17,3,9,'#d3c1a2');box(a,0,0,4.5,8,3,.17,'#5f7160');for(const side of [-1,1])for(const z of [-1.2,1.2]){const x=side*2.55;cylinder(a,x,.02,z,.09,.76,'#504236');box(a,x,.76,z,1.45,.10,1.12,'#997953');for(const dz of [-.78,.78]){box(a,x,.02,z+dz,.50,.46,.45,'#7b6a51');box(a,x,.43,z+dz,.53,.10,.49,'#c1a789')}cylinder(a,x,.86,z,.10,.21,'#d6c9ad',8);ellipsoid(a,x,.91,z,.22,.045,.16,'#f1e5d1')}box(a,0,.02,3.3,3.5,1.06,.82,'#6e5a42');box(a,0,1.08,3.3,3.7,.10,.95,'#cbb292');for(const x of [-2.5,0,2.5]){cylinder(a,x,2.52,.4,.26,.20,'#d8ba78',10,.12)}restaurantMesh=mesh(a);return restaurantMesh}
 function activityMarker(type){if(activityMeshes.has(type))return activityMeshes.get(type);const a=[];if(['park','cricket','boat','visit','zoo','help'].includes(type)){box(a,0,.07,0,2.0,.05,1.15,'#c1b79d');for(const x of [-.7,.7])box(a,x,.12,0,.12,.40,.56,'#5b5b51');box(a,0,.52,0,1.85,.14,.55,'#8b6847');box(a,0,.73,-.23,1.85,.40,.11,'#8b6847');if(type==='cricket'){for(const x of [-.15,0,.15])cylinder(a,x,.08,2,.026,.72,'#beac88',6);box(a,0,.80,2,.4,.04,.05,'#beac88')}}else{cylinder(a,0,.06,0,.075,1.8,'#656a64',8);box(a,0,1.52,0,.84,.35,.09,type==='temple'?'#bd893b':type==='bank'?'#4f7d87':'#688579')};const m=mesh(a);activityMeshes.set(type,m);return m}
 function renderActivities(quality,day){const radius=software?42:75;for(const a of sitesNear(player.x,player.z,radius).slice(0,software?4:12)){if(!activityOpen(a))continue;draw(activityMarker(a.type),a.x,.05,a.z,0);if(dist(a.x,a.z)<35&&['park','cricket','help','boat'].includes(a.type)){draw(poseMesh(a.type==='cricket'?'cricket':'sit'),a.x,.18,a.z,Math.PI,.87);if(a.type==='cricket'){const f=Math.sin(elapsed*.6);for(const [dx,dz,model] of [[0,-3,1],[2.7,1.5,3],[-2.7,1.5,4]]){const x=a.x+dx+(model===1?f*.42:0),z=a.z+dz;if(clearActivity(x,z,.4))draw(model===1?walkModel(model,Math.floor(elapsed*5)%8,quality.detail):peopleModels[model],x,.09,z,0,.90)}}}}}
@@ -645,7 +648,137 @@ function advanceBoat(dt,input,turn){player.yaw+=turn*dt*1.1;const speed=input*2.
 function endBoat(){if(!boatTrip)return;Object.assign(player,boatTrip.dock,{speed:0});boatTrip=null;cameraPos=null;save();toast('Returned to the dock')}
 
 function completeCapture(){if(!pendingCapture)return;const cb=pendingCapture;pendingCapture=null;try{canvas.toBlob(cb,'image/png')}catch{cb(null)}}
-function interiorFrame(now,dt,w,h,quality){elapsed+=dt;if(activeInterior.type==='flight')return flightFrame(now,dt,w,h,quality);if(activeInterior.type==='train')return coachFrame(now,dt,w,h,quality);
+// All recreation scenes are separate from world coordinates. Leaving restores the street.
+const recreationMeshes=new Map();
+function prop(id,build){
+ if(!recreationMeshes.has(id)){const a=[];build(a);recreationMeshes.set(id,mesh(a))}
+ return recreationMeshes.get(id)
+}
+function recreation(type){
+ if(activeInterior||player.car||boatTrip)return;
+ if(type==='zoo'&&!performActivity('zoo','Wildlife trail admission',30))return;
+ hidePanel();clearKeys();
+ activeInterior={type,clock:0,ball:0,score:0,wickets:0,opponent:0,hit:false,ended:false,x:0,z:-6,seen:0,phase:0,shot:0};
+ $('activityBtn').hidden=false;$('activityBtn').textContent='LEAVE (X)';$('vehicleBtn').hidden=true;
+ syncCityAudio()
+}
+function playPoint(a){
+ if(a.ended){leaveInterior();return}
+ if(a.type==='zoo'){
+ const index=Math.round((a.z+6)/6);
+ if(Math.abs(a.z-(index*6-6))>1.6){toast('Walk closer to a viewing rail');return}
+ a.seen|=1<<index;
+ toast(['Macaques · watch the climbing branches','Waterbirds · look for the island flock','Blackbuck · look for the ringed horns'][index]);
+ if(a.seen===7&&!a.complete){a.complete=true;jeeva.perform('visit','Observed all three habitats');save()}
+ return
+ }
+ if(!a.duration||a.hit||a.clock<.25||a.clock>=a.duration+.22)return;
+ a.hit=true;a.shot=a.clock;
+ const error=Math.abs(a.clock-a.duration);
+ if(a.type==='cricket'){
+ a.runs=error<.075?6:error<.15?4:error<.23?2:error<.33?1:0;
+ }else a.runs=error<.21&&Math.abs(a.x-a.lane)<1.25?1:0
+}
+function matchStep(a,dt){
+ if(a.ended)return;
+ const bat=a.type==='cricket';
+ if(!a.duration){a.duration=bat?1.5:2;a.lane=0}
+ a.clock+=dt;
+ if(!bat)a.x=clamp(a.x+((key('a')||key('arrowleft')?1:0)-(key('d')||key('arrowright')?1:0))*dt*4,-2.8,2.8);
+ if(a.clock<a.duration+1.15)return;
+ const won=a.hit&&a.runs>0;
+ if(won)a.score+=a.runs;else if(bat)a.wickets++;else a.opponent++;
+ a.ball++;
+ a.ended=bat?a.ball>=6||a.wickets>=3:Math.max(a.score,a.opponent)>=5;
+ if(a.ended){jeeva.perform(bat?'cricket':'visit',bat?'One over · '+a.score+' runs for '+a.wickets:'Badminton · '+a.score+'–'+a.opponent);save();return}
+ a.clock=0;a.shot=0;a.hit=false;a.runs=0;
+ a.duration=(bat?1.24:1.72)+rng()*.55;a.lane=bat?0:(rng()-.5)*4.8
+}
+function sportsCourt(bat){
+ return prop(bat?'pitch':'court',a=>{
+ box(a,0,-.15,0,54,.15,56,'#668447');
+ box(a,0,.01,0,bat?3.1:6.1,.03,bat?21:13.4,bat?'#cdaa7b':'#328577');
+ for(const side of [-1,1]){
+ const z=side*(bat?9:6.62);
+ box(a,0,.045,z,bat?3:6.1,.012,.06,'#fff6dc');
+ if(bat){for(let i=-1;i<=1;i++)cylinder(a,i*.115,.05,side*9.65,.019,.71,'#efd7aa',6);box(a,0,.76,side*9.65,.29,.025,.035,'#fff2be')}
+ else{box(a,side*3,.05,0,.055,.01,13.3,'#ffffff');box(a,0,.05,side*1.98,6,.01,.055,'#ffffff');box(a,0,.05,side*4.3,.05,.01,4.6,'#ffffff');cylinder(a,side*3.05,0,0,.04,1.55,'#34534b')}
+ }
+ if(!bat){
+ for(const side of [-1,1])for(const z of [-6,0,6]){
+ const x=side*7;
+ for(const offset of [-1,1])cylinder(a,x,0,z+offset,.065,2.6,'#614a36');
+ roof(a,x,2.6,z,2.7,3.4,.55,'#994f31');box(a,x,.46,z,.62,.14,2.3,'#8c633e');
+ box(a,x+side*.26,.56,z,.08,.55,2.3,'#805337');
+ for(const dz of [-1.5,1.5])ellipsoid(a,x+side*.9,.48,z+dz,.8,.61,.73,'#3f7139')
+ }
+ for(const side of [-1,1])box(a,side*4.7,.014,0,1.55,.015,18,'#bba184');
+ for(let y=.8;y<=1.5;y+=.14)box(a,0,y,0,6.1,.015,.015,'#32393e');box(a,0,1.53,0,6.15,.045,.035,'#fffef6')}
+ for(let j=0;j<18;j++){const t=j*TAU/18,x=21*Math.sin(t),z=21*Math.cos(t);cylinder(a,x,0,z,.23,3,'#755f47');ellipsoid(a,x,3.6,z,2.1,2.4,2.2,j%2?'#53793b':'#446c41')}
+ })
+}
+function habitatGround(){
+ return prop('trail',a=>{
+ box(a,0,-.2,0,32,.2,29,'#759950');box(a,0,0,0,3.6,.04,22,'#cab797');
+ for(const side of [-1,1])for(let i=-10;i<11;i++){
+ cylinder(a,side*1.85,0,i,.055,1.15,'#675745',7);
+ if(i===0)for(const y of [.5,1.04])box(a,side*1.85,y,0,.09,.09,20,'#8a7353')
+ }
+ for(const z of [-9,-3,3,9])for(const side of [-1,1]){box(a,side*7,.1,z,10,1.15,.12,'#876d4b')}
+ for(const x of [4,7,10]){cylinder(a,x,0,-6,.17,3.5,'#694a36');ellipsoid(a,x,4,-6,1.9,1.6,2,'#477845')}
+ limb(a,[4,1,-6],[7,2,-6],.12,.12,'#74513b');limb(a,[7,2,-6],[10,1,-6],.12,.12,'#74513b');
+ ellipsoid(a,-6,.015,0,3.8,.12,2.65,'#478f9e',5,18);ellipsoid(a,-6,.13,0,1.6,.16,1.15,'#ada678');
+ for(let i=0;i<45;i++){const t=TAU*i/45;cylinder(a,-6+3.6*Math.sin(t),.04,2.5*Math.cos(t),.04,.4+.3*Math.cos(3*t),'#607732',5,.01)}
+ for(let i=0;i<16;i++){const x=3+(i*7%13)*.65,z=4+Math.cos(i)*.7;ellipsoid(a,x,.24,z,.48,.43,.38,'#938775')}
+ for(const x of [6,9])for(const z of [6,8])cylinder(a,x,0,z,.09,2.55,'#886543');
+ roof(a,7.5,2.55,7,4.4,3.3,.8,'#a37b44')
+ })
+}
+function buck(frame){
+ return prop('antelope'+frame,a=>{
+ const swing=Math.sin(frame*TAU/12);ellipsoid(a,0,.84,0,.26,.32,.63,'#825233');ellipsoid(a,0,.69,.02,.25,.21,.56,'#f2e4c9');
+ limb(a,[0,.86,.39],[0,1.41,.66],.19,.10,'#895839');ellipsoid(a,0,1.45,.74,.14,.16,.225,'#71492f');
+ for(const s of [-1,1]){for(const z of [-.39,.39]){const k=s*z*swing*.36;limb(a,[s*.14,.78,z],[s*.145,.36,z+k],.074,.039,'#ac784a');limb(a,[s*.145,.36,z+k],[s*.14,.04,z+2*k],.04,.028,'#4e3829')}
+ ellipsoid(a,s*.13,1.49,.79,.02,.025,.026,'#181817');limb(a,[s*.09,1.51,.69],[s*.24,1.62,.61],.055,.008,'#855d3d');
+ const horn=i=>[s*(.06+i*.014+.018*Math.sin(i*1.4)),1.56+i*.041,.68-i*.017+.022*Math.cos(i*1.4)];
+ for(let i=0;i<12;i++)limb(a,horn(i),horn(i+1),.037-i*.002,.031-i*.002,'#40372f')}
+ })
+}
+function recreationFrame(now,dt,w,h,q,a){
+ const bat=a.type==='cricket',zoo=a.type==='zoo';
+ let aim,prompt,label,scene;
+ if(zoo){
+ a.clock+=dt;
+ a.z=clamp(a.z+((key('w')||key('arrowup')?1:0)-(key('s')||key('arrowdown')?1:0))*dt*3,-7,7);
+ const n=Math.round((a.z+6)/6),side=n===1?-1:1;
+ eye=[-1.15*side,2.05,a.z-1.55];aim=[side*5,1,a.z];label='Wildlife trail · '+['Macaques','Waterbirds','Blackbuck'][n];
+ prompt='W/S walk · E observe · '+[1,2,4].filter(b=>a.seen&b).length+'/3 · X leave';
+ scene=()=>{draw(habitatGround());const t=a.clock;
+ for(let i=0;i<3;i++){
+ const x=5.6+1.3*Math.sin(t+i*2);
+ draw(wildlifeModel('monkey',Math.floor(t*5+i)%6,1),x,1+(x-4)/3,-6,Math.PI/2,.85);
+ draw(wildlifeModel('pigeon',Math.floor(t*3+i)%6,1),-6+Math.cos(t*.4+i*2),.24,Math.sin(t*.4+i*2)*.65,t*.4+i*2,1.12);
+ const u=t*.36+i*2;draw(buck(Math.floor(t*7+i)%12),6+2.1*Math.sin(u),.03,6+1.25*Math.cos(u),Math.atan2(2.1*Math.cos(u),-1.25*Math.sin(u)))
+ }}
+ }else{
+ matchStep(a,dt);
+ const t=a.clock/a.duration,hit=a.hit&&a.runs>0,back=Math.max(0,a.clock-a.shot),reach=bat?8.7:5.5;
+ const u=hit?Math.min(1,back*1.15):Math.min(1.11,t);
+ const z=hit?-reach+2*reach*u:reach*(1-2*u);
+ const y=bat?(hit?.7+4*u*(1-u)*a.runs:Math.max(.14,t<.72?1.85-1.7*(t/.72)**2:.15+2.5*(t-.72))):1.2+2.7*4*u*(1-u);
+ eye=[bat?1.3:0,bat?3.3:4.6,-reach-5];aim=[0,1,bat?-4:0];
+ label=bat?'Cricket · '+a.score+'/'+a.wickets+' · '+a.ball+'/6 balls':'Badminton · '+a.score+' – '+a.opponent;
+ prompt=a.ended?(bat?(a.wickets>=3?'All out':'Over complete'):a.score===5?'You won':'Opponent won')+' · E finish':(a.hit?(hit?'+'+a.runs:(bat?'Wicket':'Opponent scores')):Math.abs(a.clock-a.duration)<.2?'E · HIT NOW':bat?'E swing at the crease':'A/D move · E return')+' · X leave';
+ scene=()=>{draw(sportsCourt(bat));draw(peopleModels[2],0,.06,reach,Math.PI);
+ const swing=a.hit&&back<.55;
+ draw(swing?poseMesh(bat?'cricket':'racket',back*1.8):peopleModels[0],a.x-.32,.06,-reach,0);
+ if(!bat)draw(prop('racket',m=>{limb(m,[0,0,0],[0,.38,.15],.033,.025,'#48423f');for(let i=0;i<14;i++){const pt=j=>[.16*Math.sin(j*TAU/14),.59+.22*Math.cos(j*TAU/14),.15];limb(m,pt(i),pt(i+1),.016,.016,'#e7ead8')}}),a.x,1+(swing?.43*(.5-.5*Math.cos(back*1.8*TAU)):0),-reach+.32,swing?back*5:0);
+ if(!a.ended)draw(prop(bat?'ball':'shuttle',m=>{ellipsoid(m,0,0,0,.082,.082,.082,bat?'#b3272a':'#fcf8da');if(!bat)cylinder(m,0,.03,0,.04,.16,'#fffdfa',8,.12)}),a.lane*Math.min(1,t),y,z)
+ }
+ }
+ renderTransitScene(now,w,h,q,aim,scene,[.6,.73,.79]);transitHud(label,0,prompt,zoo?'TRAIL':'MATCH');frame++;requestAnimationFrame(render)
+}
+function interiorFrame(now,dt,w,h,quality){elapsed+=dt;if(['cricket','badminton','zoo'].includes(activeInterior.type))return recreationFrame(now,dt,w,h,quality,activeInterior);if(activeInterior.type==='flight')return flightFrame(now,dt,w,h,quality);if(activeInterior.type==='train')return coachFrame(now,dt,w,h,quality);
  const a=activeInterior,forward=(key('w')||key('arrowup')?1:0)-(key('s')||key('arrowdown')?1:0),turn=(key('a')||key('arrowleft')?1:0)-(key('d')||key('arrowright')?1:0);if(!window.GKPSettings.isOpen()&&!currentPose()){a.yaw+=turn*dt*1.85;const x=clamp(a.x+Math.sin(a.yaw)*forward*2.3*dt,-2.5,2.5),z=clamp(a.z+Math.cos(a.yaw)*forward*2.3*dt,-4.0,2.25);a.x=x;a.z=z;a.moving=!!forward}
  const aim=[a.x,1.1,a.z+.5];eye=[a.x-Math.sin(a.yaw)*3.0,3.65,a.z-Math.cos(a.yaw)*3.0];vp=multiply(perspective(Math.PI/3,w/h,.08,55),look(eye,aim));if(software)softwareBegin(eye,aim,[.11,.12,.11],.82,w,h);draw(a.shop.kind==='restaurant'?restaurantRoom():shopRoom());draw(peopleModels[2],.05,.03,3.6,Math.PI);draw(poseMesh(currentPose())||(a.moving?walkModel(0,Math.floor(now/100)%8,quality.detail):peopleModels[0]),a.x,.02,a.z,a.yaw);
  if(software)softwareEnd();else flush(w,h,aim,[.11,.12,.11],.82,0,norm([.3,.87,.25]),{...quality,detail:0,view:50,effects:false},now);
@@ -654,7 +787,7 @@ function interiorFrame(now,dt,w,h,quality){elapsed+=dt;if(activeInterior.type===
  $('interaction').innerHTML=a.z<-2.8?'<b>E</b> Exit to street':a.z>1.05?'<b>E</b> Shop counter':'Walk toward the counter or exit';$('interaction').classList.toggle('visible',true);
  completeCapture();frame++;requestAnimationFrame(render)
 }
-function doMission(){if(!begun||paused)return;if(boatTrip){endBoat();return}if(activeInterior){const a=activeInterior;if(a.type==='flight'){if(a.y>0)toast('Land before exiting flight training');else leaveInterior();return}if(a.type==='train'){if(a.trip!==null){if(a.trip===0){travelTo(a.dest);$('game').classList.toggle('flight-active',false)}else toast('Wait until arrival');return}if(a.z<-3.8)leaveInterior();else if(a.z>3.8){a.trip=12;toast('Simulated passenger journey • '+a.dest.name)}else toast('Walk toward the end of the aisle');return}if(activeInterior.z<-2.8)leaveInterior();else if(activeInterior.z>1.05)openShopCounter(activeInterior.shop);else toast('Walk to the counter or entrance');return}const t=target();if(finishJob()||finishMeeting())return;if(waypoint&&dist(waypoint.x,waypoint.z)<11){toast('Waypoint reached');waypoint=null;gpsCache=null;updateMission();return}if(!t||dist(t.x,t.z)>11){const vendor=nearbyVendor(player.car?7:5.1);if(vendor&&(!player.car||Street.catalog[vendor.type].kind==='repair')){openVendor(vendor);return}if(tryActivity())return;const shop=nearbyShop();if(shop){visitShop(shop);return}if(!player.car&&[...liveAnimals.values()].some(a=>dist(a.x,a.z)<2.8)){streetInteract();return}if(!player.car&&openResident(localResident()))return;toast(t?'Get closer to the mission marker or a pedestrian.':'Free roam · Open Rider Hub for delivery jobs.');return}if(player.car&&Math.abs(player.speed)>3){player.speed=0;player.car.speed=0;}if(phase===0){phase=1;waypoint=null;gpsCache=null;toast('Checkpoint reached • Next destination');}else{storyChange(missions[stage].reward,'Story mission: '+missions[stage].name,'mission:'+stage);toast('Mission complete! +₹'+missions[stage].reward);speakClip('mission_success');stage++;phase=0;waypoint=null;gpsCache=null;}save();updateMission();}
+function doMission(){if(!begun||paused)return;if(boatTrip){endBoat();return}if(activeInterior){const a=activeInterior;if(['cricket','badminton','zoo'].includes(a.type))return playPoint(a);if(a.type==='flight'){if(a.y>0)toast('Land before exiting flight training');else leaveInterior();return}if(a.type==='train'){if(a.trip!==null){if(a.trip===0){travelTo(a.dest);$('game').classList.toggle('flight-active',false)}else toast('Wait until arrival');return}if(a.z<-3.8)leaveInterior();else if(a.z>3.8){a.trip=12;toast('Simulated passenger journey • '+a.dest.name)}else toast('Walk toward the end of the aisle');return}if(activeInterior.z<-2.8)leaveInterior();else if(activeInterior.z>1.05)openShopCounter(activeInterior.shop);else toast('Walk to the counter or entrance');return}const t=target();if(finishJob()||finishMeeting())return;if(waypoint&&dist(waypoint.x,waypoint.z)<11){toast('Waypoint reached');waypoint=null;gpsCache=null;updateMission();return}if(!t||dist(t.x,t.z)>11){const vendor=nearbyVendor(player.car?7:5.1);if(vendor&&(!player.car||Street.catalog[vendor.type].kind==='repair')){openVendor(vendor);return}if(tryActivity())return;const shop=nearbyShop();if(shop){visitShop(shop);return}if(!player.car&&[...liveAnimals.values()].some(a=>dist(a.x,a.z)<2.8)){streetInteract();return}if(!player.car&&openResident(localResident()))return;toast(t?'Get closer to the mission marker or a pedestrian.':'Free roam · Open Rider Hub for delivery jobs.');return}if(player.car&&Math.abs(player.speed)>3){player.speed=0;player.car.speed=0;}if(phase===0){phase=1;waypoint=null;gpsCache=null;toast('Checkpoint reached • Next destination');}else{storyChange(missions[stage].reward,'Story mission: '+missions[stage].name,'mission:'+stage);toast('Mission complete! +₹'+missions[stage].reward);speakClip('mission_success');stage++;phase=0;waypoint=null;gpsCache=null;}save();updateMission();}
 function resetCamera(){cameraYaw=player.yaw;orbitOffset=0;cameraPitch=.40;cameraZoom=7;camMode=0;cameraPos=null;orbitDrag=null;toast('Camera reset')}
 function camera(){if(!begun||paused||window.GKPhone?.isOpen())return;if(activeInterior?.type==='flight'){toast('Flight training uses chase camera');return}camMode=(camMode+1)%4;cameraPos=null;toast(['Orbit camera','Wide camera','Elevated camera','First person'][camMode])}
 const orbitCanvas=$('world');if(orbitCanvas){const ready=()=>begun&&!paused&&!window.GKPhone?.isOpen()&&!window.GKPSettings?.isOpen();
@@ -680,11 +813,12 @@ document.addEventListener('visibilitychange',syncCityAudio);document.addEventLis
 function begin(){begun=true;paused=false;$('game').classList.add('playing');clearKeys();$('startScreen').classList.add('hidden');$('panel').classList.add('hidden');toast('Welcome to Gorakhpur!');syncCityAudio();speakClip('greeting');}
 $('playBtn').onclick=begin;$('helpBtn').onclick=()=>showPanel('help');$('pauseBtn').onclick=()=>showPanel('pause');$('mapBtn').onclick=()=>showPanel('map');$('closePanel').onclick=hidePanel;
 function hidePanel(){paused=false;clearKeys();$('panel').classList.add('hidden')}
-function showPanel(type){paused=true;clearKeys();$('panel').classList.remove('hidden');const p=$('panelContent');if(type==='map'){mapPanel(p)}else if(type==='help'){$('panelKicker').textContent='FIELD GUIDE';p.innerHTML='<h2>How to play</h2><p>Follow the yellow mission marker or explore freely. Approach a parked vehicle to drive it.</p><ul><li>Camera-relative walking / vehicle steering <b>W A S D or arrow keys</b></li><li>Enter / exit vehicle <b>F</b></li><li>Interact at destination <b>E</b></li><li>Street vendor / animal <b>V</b></li><li>Nearby city activities / auto offer / boat dock <b>X</b></li><li>Sprint / boost <b>Shift</b></li><li>Brake while driving <b>Space</b></li><li>Orbit camera <b>Mouse or touch drag</b>; zoom <b>mouse wheel</b>; switch view <b>C</b>; reset <b>R</b></li><li>Near Junction, Cantt or airport: <b>B</b> / TRAIN / FLY. Flight: W throttle, S brake, A/D steer, Q climb, Z descend, E exit on ground.</li><li>City map <b>M</b></li><li>Pause <b>P / Esc</b></li></ul><p>Explore the 8 km radius around Mohaddipur. Open the map to set a GPS waypoint or fast-travel between public landmarks. On a phone, use the direction pad and nearby action buttons. Your progress, wallet and location save automatically.</p><button class="play" id="guidePlay"> '+(begun?'CONTINUE':'PLAY GAME')+' </button>';$('guidePlay').onclick=begun?hidePanel:begin}else{$('panelKicker').textContent='GAME PAUSED';p.innerHTML='<h2>Take a break</h2><p>Progress: '+Math.min(stage,missions.length)+' / '+missions.length+' missions completed · ₹'+cash+' earned.</p><button class="play" id="resume">RESUME</button><button class="outline" id="guide">CONTROLS</button><button class="outline" id="reset">RESTART MISSIONS</button>';$('resume').onclick=begun?hidePanel:begin;$('guide').onclick=()=>showPanel('help');$('reset').onclick=()=>{if(confirm('Reset your missions and wallet?')){activeInterior=null;stage=0;phase=0;jeeva.resetStoryLedger();cash=jeeva.balance();streetJob=null;streetPurchaseCount=0;save();updateMission();player.car=null;player.x=0;player.z=0;player.speed=0;player.yaw=-Math.PI/2;cameraYaw=player.yaw;cameraPos=null;footVX=footVZ=0;waypoint=null;gpsCache=null;visited=new Set(['moh']);save();hidePanel();toast('New journey started.')}}}}
+function showPanel(type){paused=true;clearKeys();$('panel').classList.remove('hidden');const p=$('panelContent');if(type==='map'){mapPanel(p)}else if(type==='help'){$('panelKicker').textContent='FIELD GUIDE';p.innerHTML='<h2>How to play</h2><p>Follow the yellow mission marker or explore freely. Approach a parked vehicle to drive it.</p><ul><li>Camera-relative walking / vehicle steering <b>W A S D or arrow keys</b></li><li>Enter / exit vehicle <b>F</b></li><li>Interact at destination <b>E</b></li><li>Street vendor / animal <b>V</b></li><li>Nearby city activities / auto offer / boat dock <b>X</b></li><li>Sprint / boost <b>Shift</b></li><li>Brake while driving <b>Space</b></li><li>Orbit camera <b>Mouse or touch drag</b>; zoom <b>mouse wheel</b>; switch view <b>C</b>; reset <b>R</b></li><li>Near Junction, Cantt or airport: <b>B</b> / TRAIN / FLY. Flight: W throttle, S brake, A/D steer, Q climb, Z descend, E exit on ground.</li><li>City map <b>M</b></li><li>Pause <b>P / Esc</b></li></ul><p>Explore the 8 km radius around Mohaddipur. Open the map to set a GPS waypoint or fast-travel between public landmarks. On a phone, use the direction pad and nearby action buttons. Your progress, wallet and location save automatically.</p><button class="play" id="guidePlay"> '+(begun?'CONTINUE':'PLAY GAME')+' </button>';$('guidePlay').onclick=begun?hidePanel:begin}else{$('panelKicker').textContent='GAME PAUSED';p.innerHTML='<h2>Take a break</h2><p>Progress: '+Math.min(stage,missions.length)+' / '+missions.length+' missions completed · ₹'+cash+' earned.</p><button class="play" id="resume">RESUME</button><button class="outline" id="guide">CONTROLS</button><button class="outline" id="reset">RESTART MISSIONS</button>';if(frameSamples.length>=20){const values=[...frameSamples].sort((a,b)=>a-b),note=document.createElement('p');note.textContent=(software?'CPU':'WebGL')+' · '+values.length+' recent frames · '+Math.round(1000*values.length/values.reduce((s,n)=>s+n,0))+' FPS average · 95th percentile '+Math.round(values[Math.floor((values.length-1)*.95)])+' ms';p.append(note)}
+$('resume').onclick=begun?hidePanel:begin;$('guide').onclick=()=>showPanel('help');$('reset').onclick=()=>{if(confirm('Reset your missions and wallet?')){activeInterior=null;stage=0;phase=0;jeeva.resetStoryLedger();cash=jeeva.balance();streetJob=null;streetPurchaseCount=0;save();updateMission();player.car=null;player.x=0;player.z=0;player.speed=0;player.yaw=-Math.PI/2;cameraYaw=player.yaw;cameraPos=null;footVX=footVZ=0;waypoint=null;gpsCache=null;visited=new Set(['moh']);save();hidePanel();toast('New journey started.')}}}}
 function mapPanel(p){
  $('panelKicker').textContent='CITY MAP • 8 KM RADIUS';
  p.innerHTML='<h2>Explore Gorakhpur</h2><div class="map-summary"><span><b>'+landmarks.length+'</b> mapped areas</span><span><b>'+visited.size+'/'+landmarks.length+'</b> discovered</span><span><b>1:1</b> scale</span></div><div class="map-zoom"><button data-zoom="1">Full city</button><button data-zoom="2">Zoom in</button><button data-zoom="4">Local detail</button></div><canvas class="fullmap" id="fullMap" width="760" height="760" aria-label="Gorakhpur game map"></canvas><div class="map-legend"><span><i class="legend-dot" style="background:#fdd378"></i>Mission</span><span><i class="legend-dot" style="background:#a4e4e5"></i>You</span><span><i class="legend-dot" style="background:#9ab77e"></i>Landmark</span><span><i class="legend-dot" style="background:#548f95"></i>Water</span></div><label class="location-label" for="placeSelect">Choose a destination</label><select id="placeSelect"><option value="">Select a landmark or neighborhood</option>'+landmarks.map(l=>'<option value="'+l.id+'">'+l.name+' · '+meters(dist(l.x,l.z))+(visited.has(l.id)?' ✓':'')+'</option>').join('')+'</select><div id="landmarkReference" class="landmark-reference" hidden></div><div class="map-actions"><button class="play" id="setWaypoint">SET GPS</button><button class="outline" id="fastTravel">FAST TRAVEL</button></div><button class="outline" id="clearWaypoint">RETURN TO MISSION GPS</button><details class="map-info"><summary>Map information & sources</summary><p>This is a geographically anchored, fictional game rendition of an 8 km radius around Mohaddipur Chowk (about 201 km² in geographic extent). The mapped world uses metre-scale distances; building heights may be estimates. '+(GEO?'Imported mapped roads and footprints when provided. © OpenStreetMap contributors (ODbL).':'Streets, buildings, lake outline and neighborhood centers are generalized, not an exact survey or live street map.')+'</p>'+CITY.sources.map(s=>'<a href="'+s[1]+'" target="_blank" rel="noopener noreferrer">'+s[0]+'</a>').join('')+'</details>';
- const sel=$('placeSelect');if(waypoint&&waypoint.id)sel.value=waypoint.id;
+ const sel=$('placeSelect');if(waypoint&&places[waypoint.id])sel.value=waypoint.id;
  function selected(){return places[sel.value]}
  const refresh=()=>{const v=selected();const ref=$('landmarkReference'),refs={gorakhnath:['gorakhnath-temple','Gorakhnath mandir in Gorakhpur.jpg','Genysis9125','4.0'],station:['gorakhpur-junction','Gorakhpur Junction Railway Station.jpg','Mahendra3006','3.0']},r=refs[v?.id];ref.hidden=!r;ref.innerHTML=r?'<img src="assets/references/'+r[0]+'.webp" alt="'+r[1]+'" loading="lazy"><div><b>Real-world reference</b><p>'+r[1]+' · '+r[2]+' · <a href="https://creativecommons.org/licenses/by-sa/'+r[3]+'/" target="_blank" rel="noopener noreferrer">CC BY-SA '+r[3]+'</a> · <a href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(r[1].replaceAll(' ','_'))+'" target="_blank" rel="noopener noreferrer">Source photo</a></p><small>Resized photograph. In-game architecture is an approximation.</small></div>':'';$('setWaypoint').disabled=!v;$('fastTravel').disabled=!v;for(const b of p.querySelectorAll('[data-zoom]'))b.classList.toggle('selected',+b.dataset.zoom===mapZoom);drawMap($('fullMap'),true,v)};for(const b of p.querySelectorAll('[data-zoom]'))b.onclick=()=>{mapZoom=+b.dataset.zoom;refresh()};
  sel.onchange=refresh;$('setWaypoint').onclick=()=>{const v=selected();if(!v)return;waypoint={...v,label:v.name.toUpperCase()};gpsCache=null;updateMission();hidePanel();toast('GPS set • '+v.name)};
@@ -797,7 +931,7 @@ function paintPolygons(ctx,faces){for(const f of faces){const p=f.scr;ctx.fillSt
 function softwareEnd(){const key=soft.cacheKey+'|'+chunkBuilds+'|'+soft.ground.length+'|'+(activeInterior?.type||(activeInterior?'shop':'outside'));if(!groundRaster){groundRaster=document.createElement('canvas');groundRasterKey=''}if(key!==groundRasterKey){groundRaster.width=soft.w;groundRaster.height=soft.h;const ctx=groundRaster.getContext('2d');if(ctx){soft.ground.sort((a,b)=>a.level-b.level||b.depth-a.depth);paintPolygons(ctx,soft.ground);groundRasterKey=key}}if(groundRasterKey===key)ctx3.drawImage(groundRaster,0,0);else{soft.ground.sort((a,b)=>a.level-b.level||b.depth-a.depth);paintPolygons(ctx3,soft.ground)}soft.faces.sort((a,b)=>b.depth-a.depth);paintPolygons(ctx3,soft.faces)}
 
 
-let last=performance.now(),cameraPos=null,frame=0,adaptiveScale=1,frameAverage=1/45,qualityLast='',physicsAccum=0,frameSamples=[];function render(now){const realDt=Math.max(0,(now-last)/1000),dt=Math.min(.14,realDt);last=now;if(realDt>0&&realDt<2){frameSamples.push(realDt*1000);if(frameSamples.length>150)frameSamples.shift()}if(frame%20===0||paused||window.GKPhone?.isOpen())syncCityAudio();if(begun&&(paused||window.GKPhone?.isOpen()||window.GKPSettings.isOpen()||document.hidden)){physicsAccum=0;requestAnimationFrame(render);return}const cfg=window.GKPSettings.get(),quality=effectiveQuality();if(cfg.quality!==qualityLast){qualityLast=cfg.quality;adaptiveScale=1;frameAverage=1/45}frameAverage=frameAverage*.94+Math.max(.001,Math.min(1,realDt))*.06;if(cfg.adaptive&&frame%75===0&&begun){if(frameAverage>1/28)adaptiveScale=Math.max(.58,adaptiveScale-.08);else if(frameAverage<1/48)adaptiveScale=Math.min(1,adaptiveScale+.035)}if(!cfg.adaptive)adaptiveScale=1;if(begun&&!window.GKPSettings.isOpen()){gameTime=jeeva.tick(Math.min(realDt,5),cityWeather(),false);physicsAccum=Math.min(.15,physicsAccum+dt);if(!activeInterior){while(physicsAccum>=1/30){update(1/30);physicsAccum-=1/30}}else physicsAccum=0}else physicsAccum=0;const ratio=software?Math.min(quality.scale*(cfg.adaptive?adaptiveScale:1),1000/Math.max(canvas.clientWidth,canvas.clientHeight)):Math.min((devicePixelRatio||1)*quality.scale*adaptiveScale,1.5),w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;if(gl)gl.viewport(0,0,w,h)}
+let last=performance.now(),cameraPos=null,frame=0,adaptiveScale=1,frameAverage=1/45,qualityLast='',physicsAccum=0,frameSamples=[];function render(now){const realDt=Math.max(0,(now-last)/1000),dt=Math.min(.14,realDt);last=now;if(begun&&!paused&&!document.hidden&&!window.GKPhone?.isOpen()&&!window.GKPSettings.isOpen()&&realDt>0&&realDt<2){frameSamples.push(realDt*1000);if(frameSamples.length>150)frameSamples.shift()}if(frame%20===0||paused||window.GKPhone?.isOpen())syncCityAudio();if(begun&&(paused||window.GKPhone?.isOpen()||window.GKPSettings.isOpen()||document.hidden)){physicsAccum=0;requestAnimationFrame(render);return}const cfg=window.GKPSettings.get(),quality=effectiveQuality();if(cfg.quality!==qualityLast){qualityLast=cfg.quality;adaptiveScale=1;frameAverage=1/45}frameAverage=frameAverage*.94+Math.max(.001,Math.min(1,realDt))*.06;if(cfg.adaptive&&frame%75===0&&begun){if(frameAverage>1/28)adaptiveScale=Math.max(.58,adaptiveScale-.08);else if(frameAverage<1/48)adaptiveScale=Math.min(1,adaptiveScale+.035)}if(!cfg.adaptive)adaptiveScale=1;if(begun&&!window.GKPSettings.isOpen()){gameTime=jeeva.tick(Math.min(realDt,5),cityWeather(),false);physicsAccum=Math.min(.15,physicsAccum+dt);if(!activeInterior){while(physicsAccum>=1/30){update(1/30);physicsAccum-=1/30}}else physicsAccum=0}else physicsAccum=0;const ratio=software?Math.min(quality.scale*(cfg.adaptive?adaptiveScale:1),1000/Math.max(canvas.clientWidth,canvas.clientHeight)):Math.min((devicePixelRatio||1)*quality.scale*adaptiveScale,1.5),w=Math.round(canvas.clientWidth*ratio),h=Math.round(canvas.clientHeight*ratio);if(w!==canvas.width||h!==canvas.height){canvas.width=w;canvas.height=h;if(gl)gl.viewport(0,0,w,h)}
 if(activeInterior){interiorFrame(now,dt,w,h,quality);return}
 let aim,pos;
 if(!begun){const a=now*.000045;pos=[-90+Math.sin(a)*16,44,-82+Math.cos(a)*12];aim=[0,4,0]}

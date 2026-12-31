@@ -90,6 +90,17 @@ function geometry(b,profile,height,detail,triangles){
     if(detail>1||e===front){F((l+r)/2-.025,(l+r)/2+.025,y0,y1,.073,s.trim,[.65,.68,.67]);F(l+margin,r-margin,y0+(.48*(y1-y0)),y0+(.48*(y1-y0))+.035,.073,s.trim,[.72,.74,.74])}
     if(detail>1&&f>0&&!glazed&&profile.r>.32&&j%2===0&&bay>1.5){const a0=l+margin-.10,a1=r-margin+.10;face(a,P(a0,y0-.12,.02),P(a1,y0-.12,.02),P(a1,y0-.12,.28),P(a0,y0-.12,.28),[0,1,0],s.trim);F(a0,a1,y0-.12,y0+.05,.28,s.trim);F(a0,a1,y0+.34,y0+.40,.26,s.trim);for(let bar=a0+.13;bar<a1;bar+=.19)F(bar,Math.min(a1,bar+.025),y0+.04,y0+.34,.26,s.trim,[.55,.57,.56])}
    }
+   // Street-facing sunshades, returns and rainwater pipes at close range.
+   if(e===front&&detail>1&&e.d>3&&storey>2.1&&!profile.commercial&&['home','colony','retail'].includes(profile.style)){
+    const head=top-.42,depth=profile.style==='colony'?.46:.32;
+    const cap=(l,r,y,d)=>face(a,P(l,y,.02),P(r,y,.02),P(r,y,d),P(l,y,d),[0,1,0],s.trim,tint);
+    cap(.18,e.d-.18,head,depth);
+    F(.18,e.d-.18,head-.095,head,depth,s.trim,[.84,.8,.72]);
+    face(a,P(.18,head-.095,depth),P(e.d-.18,head-.095,depth),P(e.d-.18,head-.095,.02),P(.18,head-.095,.02),[0,-1,0],s.trim,[.58,.56,.51]);
+    for(const u of [.18,e.d-.18])face(a,P(u,head-.095,.02),P(u,head-.095,depth),P(u,head,depth),P(u,head,.02),[e.dx,0,e.dz],s.trim);
+    F(.06,.14,bottom,top,.09,5,[.76,.8,.78]);
+    for(const y of [bottom+.35,top-.28])F(.035,.165,y,y+.045,.10,5,[.35,.37,.38])
+   }
    // Horizontal slab bands and lintels distinguish levels.
    F(0,e.d,top-.08,top,.075,s.trim,tint);
   }

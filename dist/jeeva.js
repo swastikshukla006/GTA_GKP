@@ -45,7 +45,7 @@ function classify(input){
  if(/भाव|कम|price|kitne|bargain|rate|paisa/.test(t))return'bargain';
  if(/क्रिकेट|cricket|hobby|interest|खेल|khel/.test(t))return'hobby';
  if(/मिल|meet|hangout|चाय|chai/.test(t))return'meet';
- return'unknown';
+ return typeof window!=='undefined'&&window.GKPIntent?window.GKPIntent(t):'unknown';
 }
 function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}}={}){
  const citizens=roster(places,seed),validId=id=>citizens.has(id),validPlace=id=>!!places[id],fallbackHome=ZONES.find(validPlace)||'moh';
@@ -85,6 +85,10 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
  function talk(id,input,remote=false){if(!validId(id)||!relation(id).meetings)return{ok:false,text:'Meet this resident in the city first.'};const c=citizens.get(id),r=relation(id),intent=classify(input),s=routine(c,clock,state.weather,places);let text;
   if(intent==='greet')text='नमस्ते! '+(s.activity==='sleeping'?'Taking a rest.':'कैसे हो? I am '+s.activity+' today.');
   else if(intent==='friend'){if(r.trust>=12){if(!r.friend){r.friend=true;pulse('social.friend','Became friends with '+c.name,{npc:id},true)}text='बिल्कुल दोस्त! अब फोन पर बात कर सकते हैं।';}else text='पहले थोड़ी पहचान हो जाए। Talk to me again sometime.';}
+  else if(intent==='food')text='भूख लगी है? Press V near a food cart or use FoodExpress.';
+  else if(intent==='zoo')text='At the zoo, press X to visit the wildlife trail between 9 and 5. Admission is ₹30.';
+  else if(intent==='boating')text='नौका विहार में सुबह सात से शाम सात तक नाव मिलती है। Boating pauses in rain.';
+  else if(intent==='bank')text='Open GKP Pay for game credits. Keep your PIN private.';
   else if(intent==='job')text='I am a '+c.role+'. Try the existing Rider Hub or a nearby street vendor for delivery work.';
   else if(intent==='directions')text='My usual area is '+places[c.home].name+'. Open Navigator for a mapped route.';
   else if(intent==='education')text=c.role==='student'?'पढ़ाई चल रही है! School gameplay is not open yet.':'Education activities will be available in a later release.';
