@@ -22,3 +22,10 @@ test('train consist keeps all coaches on route and fixed separation through reve
 test('licensed geometric model fit respects footprint and excludes registered landmarks',()=>{
  const b={cx:0,cz:0,poly:[{x:-5,z:-4},{x:5,z:-4},{x:5,z:4},{x:-5,z:4}]},road={d:4,r:{a:{x:-10,z:12},b:{x:10,z:12}}};const p={style:'home',r:.5};const fit=L.fitBuilding(b,p,road,4);assert.ok(fit);assert.equal(fit.id,'indian_house');assert.ok(fit.w<=10&&fit.d<=8);assert.equal(fit.h,4);assert.equal(L.fitBuilding(b,{...p,name:'Verified school'},road,4),null);assert.equal(L.fitBuilding(b,{...p,registered:true},road,4),null);assert.equal(L.model('indian_house',10,1),'library_indian_house_l1');assert.equal(L.model('indian_house',100,1),'library_indian_house_l2');
 });
+
+test('mapped bridge and ramp elevations interpolate continuously',()=>{
+ const a={x:0,z:0,edges:[]},b={x:50,z:0,edges:[]},c={x:85,z:0,edges:[]},d={x:130,z:0,edges:[]};
+ const bridge={a,b,len:50,bridge:true,name:'Mohaddipur Flyover'},ramp={a:b,b:c,len:35},next={a:c,b:d,len:45};
+ for(const r of [bridge,ramp,next]){r.a.edges.push(r);r.b.edges.push(r)}
+ S.gradeRoads([bridge,ramp,next]);assert.equal(S.roadHeight(bridge,25),6);assert.equal(S.roadHeight(ramp,0),6);assert.ok(S.roadHeight(ramp,35)>0);assert.equal(S.roadHeight(next,45),0);
+});
