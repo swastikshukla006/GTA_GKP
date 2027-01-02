@@ -21,7 +21,7 @@ for(const [mapped,software] of [[false,false],[false,true],[true,false]])test('c
  const event=k=>handlers.get('keydown')({key:k,target:{tagName:'BODY'},preventDefault(){},repeat:false});const up=k=>handlers.get('keyup')({key:k});
  frame();get('playBtn').onclick();assert.equal(window.GKGame.started(),true);
  // Explicit button and hotkey both enter and safely exit the nearest parked vehicle.
- assert.ok(t.nearest(),"starter vehicle within entry range");if(t.nearest()){get('vehicleBtn').onclick();assert.ok(t.vehicle());event('f');assert.equal(t.vehicle(),null)}
+ assert.ok(t.nearest(),"starter vehicle within entry range");if(t.nearest()){get('vehicleBtn').onclick();assert.ok(t.vehicle());frame();for(let i=0;i<4;i++)event('c');assert.equal(t.cam().camMode,4);frame();event('r');event('f');assert.equal(t.vehicle(),null)}
  for(let i=0;i<10;i++){event('f');assert.ok(t.vehicle());event('f');assert.equal(t.vehicle(),null)}
  if(mapped){
   assert.ok(t.callPatrol('lost'),'Chowk routes to a patrol');frame();
@@ -52,7 +52,7 @@ for(const [mapped,software] of [[false,false],[false,true],[true,false]])test('c
    event('e');assert.equal(a.stage,'moving');a.time=stop==='station'?11.999:19.999;frame();assert.equal(a.stage,'arrived');
    a.z=4.5;event('e');assert.equal(a.stage,'exit');a.z=5;event('e');
   }
-  assert.equal(t.inside(),null);assert.equal(window.GKGame.balance(),before-fare)
+  assert.equal(t.inside(),null);assert.equal(window.GKGame.balance(),before-fare);assert.ok(window.GKGame.graphicsStats().zone)
  }
  t.place('station');event('b');assert.equal(t.inside().type,'train');frame();let indoorCapture=false;window.GKGame.capture(b=>indoorCapture=!!b);frame();assert.ok(indoorCapture);
  event('e');assert.equal(t.inside(),null);event('b');t.inside().z=4.7;event('e');assert.equal(t.inside().trip,12);t.inside().trip=0;event('e');assert.equal(t.inside(),null);
