@@ -37,3 +37,15 @@ test('bank posts only after both legs and rejects stale revisions across reloads
  assert.equal(seen.length,11);assert.ok(seen.every(t=>t===500));assert.equal(j.balance(),300);assert.equal(j.lifeDashboard().bank,200);
  assert.equal(j.bank('withdraw',201,'1029').ok,false);assert.equal(j.bank('pay',20,'1029').ok,true);assert.equal(j.lifeDashboard().bank,180)
 });
+test('call, cancel, weather, witness report, route, exit, attend, resolve and restore',()=>{
+ const j=make(),road=[{x:0,z:0},{x:0,z:30},{x:10,z:30}],site={x:12,z:32};
+ assert.ok(j.dispatch('lost','Patrol 1',road,site));assert.ok(j.recall());
+ assert.equal(j.incident().status,'cancelled');j.tick(1,'rain');
+ assert.ok(j.dispatch('traffic','Patrol 2',road,site,'resident:1'));assert.equal(j.recall(),false);assert.equal(j.dispatch('lost','Patrol 1',road,site),false);
+ for(let i=0;i<30;i++)j.respond(1/30);
+ assert.ok(Math.abs(j.incident().z-6)<.01);
+ const r=make(j.snapshot());for(let i=0;i<450;i++)r.respond(1/30);
+ const c=r.incident();assert.equal(c.status,'resolved');assert.equal(c.park.x,10);
+ assert.equal(r.dashboard().events.filter(e=>e.type==='civic.update'&&e.correlation===c.id).length,4);
+ assert.ok(r.dashboard().events.some(e=>e.type==='weather.changed'))
+});

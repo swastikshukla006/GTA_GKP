@@ -197,11 +197,42 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
  function lifeDashboard(){const {pin,...l}=state.life;return {...copy(l),hasPin:!!pin,calls:l.calls.map(c=>{const d=callDefs.find(d=>d[0]===c.kind);return {...c,name:d[1],text:d[2],category:d[3]}})}}
  function snapshot(){return copy({...state,seq})}
  function dashboard(){const summary={};for(const c of citizens.values()){const a=routine(c,clock,state.weather,places).activity;summary[a]=(summary[a]||0)+1}return{day:Math.floor(clock/DAY)+1,minute:Math.floor(clock%DAY),weather:state.weather,population:citizens.size,activities:summary,profile:copy(state.profile),contacts:Object.keys(state.relations).map(citizen),invite:copy(state.invite),messages:copy(state.messages),journal:copy(state.journal),events:copy(state.events),ledger:copy(state.ledger),life:lifeDashboard()}}
+ // One local dispatch at a time. Persistent route points, no graph or renderer references.
+ const running=['assigned','approach','attending'];
+ const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.hypot(p.x,p.z)<8500;
+ const oldCase=src.incident;
+ state.incident=oldCase&&Array.isArray(oldCase.route)&&oldCase.route.length>=2&&oldCase.route.length<=500&&oldCase.route.every(point)&&point(oldCase)&&point(oldCase.scene)&&Number.isInteger(oldCase.index)&&oldCase.index>=1&&oldCase.index<=oldCase.route.length?copy(oldCase):null;
+ function caseStep(status){
+  const c=state.incident;c.status=status;c.updated=clock;c.wait=0;
+  pulse('civic.update',c.unit+' · '+status,{entity:c.unit,correlation:c.id,status},true)
+ }
+ function dispatch(kind,unit,route,scene,witness='player'){
+  if(running.includes(state.incident?.status)||!['traffic','lost','safety'].includes(kind)||!point(scene)||!str(unit)||!Array.isArray(route)||route.length<2||route.length>500||!route.every(point))return false;
+  const path=route.map(({x,z})=>({x,z}));
+  state.incident={id:'report:'+ ++seq,kind,unit,witness,scene:{x:scene.x,z:scene.z},created:clock,route:path,index:1,...path[0],yaw:0};
+  caseStep('assigned');return true
+ }
+ function recall(){
+  if(state.incident?.status!=='assigned'||state.incident.witness!=='player')return false;
+  caseStep('cancelled');return true
+ }
+ function respond(dt,hold=false){
+  const c=state.incident;if(!running.includes(c?.status)||!(dt>0&&dt<=.25))return;
+  if(c.status==='assigned'&&hold)return;
+  if(c.status==='attending'){c.wait+=dt;if(c.wait>=5)caseStep('resolved');return}
+  const foot=c.status==='approach',goal=foot?c.scene:c.route[c.index],dx=goal.x-c.x,dz=goal.z-c.z;
+  const d=Math.hypot(dx,dz),step=(foot?1.65:state.weather==='rain'?6:9)*dt;
+  const turn=Math.atan2(dx,dz)-c.yaw;c.yaw+=Math.atan2(Math.sin(turn),Math.cos(turn))*(1-Math.exp(-dt*9));
+  if(foot&&d<1.8){caseStep('attending');return}
+  const k=Math.min(1,step/Math.max(d,.0001));c.x+=dx*k;c.z+=dz*k;
+  if(!foot&&d<=step&&++c.index===c.route.length){c.park={x:c.x,z:c.z,yaw:c.yaw};caseStep('approach')}
+ }
+ function incident(){if(!state.incident)return null;const {route,...c}=state.incident;return copy(c)}
  function travel(correlation,entity,stage){
   if(!['station','airport','away','cantt'].includes(entity)||!['hall','ticket','checked','cabin','moving','arrived','exit','complete'].includes(stage))return false;
   pulse('travel.update',entity+' · '+stage,{entity,correlation,stage},true);return true
  }
- return{travel,nextId,wallet,offerItem,bargain,checkout,cancel,wear,shirt:()=>book.shirt,perform,businessOpen,bank,callAction,report,lifeDashboard,tick,subscribe,meet,talk,offer,inviteAction,finishMeet,profile,chooseCitizen,citizen,snapshot,dashboard,transaction,resetStoryLedger,balance:()=>state.ledger.balance,minute:()=>clock%DAY,absoluteMinute:()=>clock,day:()=>Math.floor(clock/DAY)+1,invitation:()=>copy(state.invite)};
+ return{dispatch,recall,respond,incident,travel,nextId,wallet,offerItem,bargain,checkout,cancel,wear,shirt:()=>book.shirt,perform,businessOpen,bank,callAction,report,lifeDashboard,tick,subscribe,meet,talk,offer,inviteAction,finishMeet,profile,chooseCitizen,citizen,snapshot,dashboard,transaction,resetStoryLedger,balance:()=>state.ledger.balance,minute:()=>clock%DAY,absoluteMinute:()=>clock,day:()=>Math.floor(clock/DAY)+1,invitation:()=>copy(state.invite)};
 }
 globalThis.GKPJeeva=Object.freeze({create,roster,routine,classify,DAY,VERSION});if(typeof window!=='undefined')window.GKPJeeva=globalThis.GKPJeeva;
 })();
