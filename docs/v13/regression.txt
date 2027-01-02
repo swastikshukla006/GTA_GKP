@@ -1,0 +1,30 @@
+> gta-gorakhpur@13.0.0 test
+> node --test server/*.test.mjs
+
+✔ A* car routes exclude pedestrian-only paths and reverse one-way travel (68.643417ms)
+✔ JEEVA schedules, needs, virtual PIN/ATM, calls and reports persist with no double spending (67.237315ms)
+✔ offline neural fallback recognizes short local requests and rejects unseen text (79.941514ms)
+✔ camera and transit controls in WebGL compatibility harness (4397.790828ms)
+✔ camera and transit controls in CPU compatibility harness (1141.689955ms)
+Mapped infrastructure {"flyoverSegments":14,"underpassSegments":4,"validMarketSites":73}
+Patrol resolved
+Mapped legal route nodes 23
+✔ camera and transit controls in real mapped city compatibility harness (19701.762406ms)
+✔ 400 independent sectors with regional airport and reversible checksum migration (7.846606ms)
+✔ 10 cash sales, 10 cancels, replay, sold out, try-on, ledger reconciliation (46.607824ms)
+✔ bank posts only after both legs and rejects stale revisions across reloads (29.333845ms)
+✔ call, cancel, weather, witness report, route, exit, attend, resolve and restore (9.424975ms)
+✔ metre scale migration expands every geographic feature once and preserves source heights (5.968405ms)
+✔ legacy saves migrate correctly without double multiplying or accepting invalid positions (0.368386ms)
+✔ camera-relative diagonal speed is normalized and shortest rotation is smooth (1.620247ms)
+✔ train consist keeps all coaches on route and fixed separation through reversal (1.325893ms)
+✔ licensed geometric model fit respects footprint and excludes registered landmarks (2.068504ms)
+✔ mapped bridge and ramp elevations interpolate continuously (0.557282ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26581.074437

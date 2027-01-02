@@ -1,5 +1,7 @@
-# Gorakhpur Unleashed — v10
-Original browser open-world game inspired by Gorakhpur, not an official Grand Theft Auto title. The city is a fictional simulation built on a metre-scale world covering public geographic anchors in an approximately 8 km radius around Mohaddipur. It is not a survey-accurate map.
+# Gorakhpur Unleashed — V13.0.1
+
+[Play the V13 preview](https://gta-gorakhpur.vercel.app/play.html) · [Controls, tests, map register, limitations and rollback](docs/v13/README.md)
+The 25 km² metric city core connects to the original regional roads within about 8 km of Mohaddipur. Locations, public interiors and schedules include fictional approximations.
 
 ## Play and install
 - Hosted frontend: https://gta-gorakhpur.vercel.app (protected owner deployment).
