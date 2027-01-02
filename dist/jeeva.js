@@ -8,7 +8,7 @@ const names=['Aman','Riya','Kabir','Ananya','Vivek','Ishita','Rohan','Sana','Arj
 const surnames=['Verma','Singh','Mishra','Gupta','Khan','Yadav','Rai','Srivastava','Maurya','Pandey','Ansari','Kumar'];
 const careers=['student','shop assistant','mechanic','delivery worker','office worker','vendor','railway employee','teacher'];
 const hobbies=['cricket','reading','music','food','cycling','photography'];
-const eventTypes=new Set(['city.hour','city.day','weather.changed','citizen.met','social.message','social.friend','social.invite','social.meet','story.transaction','profile.updated','life.activity','bank.transaction','phone.call','phone.report']);
+const eventTypes=new Set(['shop.sale','civic.update','travel.update','city.hour','city.day','weather.changed','citizen.met','social.message','social.friend','social.invite','social.meet','story.transaction','profile.updated','life.activity','bank.transaction','phone.call','phone.report']);
 const integer=(v,min,max,fallback=min)=>Number.isSafeInteger(v)&&v>=min&&v<=max?v:fallback;
 const str=(v,max=80)=>typeof v==='string'?v.trim().replace(/[\x00-\x1f\x7f]/g,'').slice(0,max):'';
 const copy=v=>JSON.parse(JSON.stringify(v));
@@ -55,16 +55,16 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
  const callDefs=[['mp','City MP office · fictional Ravi Kishan storyline','नमस्ते! शहर के पार्कों और बाजारों में स्थानीय गतिविधियाँ देखिए।','civic'],['police','City police · fictional','सड़क सुरक्षा का ध्यान रखिए। For non-emergency game reports use CityNet.','civic'],['employer','Local delivery company','नई डिलीवरी उपलब्ध हैं। Rider Hub पर काम देखिए।','work'],['unknown','Unknown caller · simulated scam','This is a fictional scam scenario. Never share your PIN or OTP. Refuse or report the caller.','scam']];
  for(const c of Array.isArray(life.calls)?life.calls.slice(-20):[]){if(c&&callDefs.some(d=>d[0]===c.kind)&&['ringing','answered','declined','reported','missed'].includes(c.status)&&Number.isSafeInteger(c.at))state.life.calls.push({id:str(c.id,80),kind:c.kind,status:c.status,at:c.at})}
  for(const r of Array.isArray(life.reports)?life.reports.slice(-20):[])if(r&&['scam','traffic','service','bug'].includes(r.kind)&&str(r.note,180))state.life.reports.push({kind:r.kind,note:str(r.note,180),at:integer(r.at,0,MAX_DAY*DAY)});
- let clock=state.minute,lastHour=Math.floor(clock/60),lastDay=Math.floor(clock/DAY),seq=0;
+ let clock=state.minute,lastHour=Math.floor(clock/60),lastDay=Math.floor(clock/DAY),seq=integer(src.seq,0,1e12);
  for(const [id,r] of Object.entries(src.relations||{})){if(!validId(id)||!r||typeof r!=='object')continue;state.relations[id]={meetings:integer(r.meetings,0,100000),trust:integer(r.trust,0,100),last:integer(r.last,0,MAX_DAY*DAY),lastTrust:integer(r.lastTrust,-1,MAX_DAY*DAY,-1),friend:!!r.friend}}
  for(const m of Array.isArray(src.messages)?src.messages.slice(-120):[])if(m&&validId(m.npc)&&['player','npc'].includes(m.from)&&str(m.text,250))state.messages.push({npc:m.npc,from:m.from,text:str(m.text,250),at:integer(m.at,0,MAX_DAY*DAY)});
- for(const e of Array.isArray(src.events)?src.events.slice(-80):[])if(e&&eventTypes.has(e.type)&&typeof e.label==='string')state.events.push({type:e.type,label:str(e.label,120),at:integer(e.at,0,MAX_DAY*DAY)});
+ for(const e of Array.isArray(src.events)?src.events.slice(-80):[])if(e&&eventTypes.has(e.type)&&typeof e.label==='string')state.events.push({id:str(e.id,80),entity:str(e.entity),correlation:str(e.correlation),type:e.type,label:str(e.label,120),at:integer(e.at,0,MAX_DAY*DAY)});
  for(const e of Array.isArray(src.journal)?src.journal.slice(-70):[])if(e&&str(e.label,120))state.journal.push({label:str(e.label,120),at:integer(e.at,0,MAX_DAY*DAY)});
  for(const e of Array.isArray(l.entries)?l.entries.slice(-100):[])if(e&&str(e.id,100)&&Number.isSafeInteger(e.delta)&&Math.abs(e.delta)<=100000&&Number.isSafeInteger(e.balance)&&e.balance>=0&&e.balance<=MAX_BALANCE)state.ledger.entries.push({id:str(e.id,100),delta:e.delta,balance:e.balance,label:str(e.label,80),at:integer(e.at,0,MAX_DAY*DAY)});
  state.ledger.awards=Array.isArray(l.awards)?[...new Set(l.awards.filter(s=>typeof s==='string'&&s.length<=100))].slice(-500):[];
  const invitation=src.invite;if(invitation&&validId(invitation.npc)&&validPlace(invitation.place)&&['offered','accepted','done','declined','expired'].includes(invitation.status)&&Number.isSafeInteger(invitation.expires)&&invitation.expires>=0&&invitation.expires<=MAX_DAY*DAY&&typeof invitation.id==='string')state.invite={id:str(invitation.id,80),npc:invitation.npc,place:invitation.place,status:invitation.status,expires:invitation.expires};
  const subscribers=new Map();
- function pulse(type,label,details={},journal=false){if(!eventTypes.has(type))return;const event={type,label:str(label,120),at:Math.floor(clock),id:'e:'+Math.floor(clock)+':'+(++seq),...details};state.events=limit([...state.events,{type,label:event.label,at:event.at}],80);if(journal)state.journal=limit([...state.journal,{label:event.label,at:event.at}],70);for(const fn of subscribers.get(type)||[])try{fn(copy(event))}catch{}try{onEvent(copy(event))}catch{}}
+ function pulse(type,label,details={},journal=false){if(!eventTypes.has(type))return;const event={type,label:str(label,120),at:Math.floor(clock),schema:2,entity:'city',correlation:'tick:'+Math.floor(clock),id:'e:'+Math.floor(clock)+':'+(++seq),...details};state.events=limit([...state.events,event],80);if(journal)state.journal=limit([...state.journal,{label:event.label,at:event.at}],70);for(const fn of subscribers.get(type)||[])try{fn(copy(event))}catch{}try{onEvent(copy(event))}catch{}}
  function subscribe(type,handler){if(!eventTypes.has(type)||typeof handler!=='function')return()=>{};if(!subscribers.has(type))subscribers.set(type,new Set());subscribers.get(type).add(handler);return()=>subscribers.get(type)?.delete(handler)}
  function relation(id){return state.relations[id]||{meetings:0,trust:0,last:0,lastTrust:-1,friend:false}}
  function message(id,from,text){state.messages=limit([...state.messages,{npc:id,from,text:str(text,250),at:Math.floor(clock)}],120)}
@@ -101,9 +101,82 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
  }
  function inviteAction(action){const v=state.invite;if(!v||v.status!=='offered'||clock>=v.expires||!['accept','decline'].includes(action))return false;v.status=action==='accept'?'accepted':'declined';return true}
  function finishMeet(position){const v=state.invite;if(!v||v.status!=='accepted'||clock>=v.expires||!position||!Number.isFinite(position.x)||!Number.isFinite(position.z))return false;const p=places[v.place];if(!p||Math.hypot(p.x-position.x,p.z-position.z)>13)return false;v.status='done';const r=relation(v.npc);r.trust=Math.min(100,r.trust+12);state.relations[v.npc]=r;message(v.npc,'npc','बहुत बढ़िया! Thanks for coming to meet me.');pulse('social.meet','Met '+citizens.get(v.npc).name+' at '+p.name,{npc:v.npc,place:v.place},true);return true}
- function transaction(delta,label,awardId=null){const l=state.ledger;if(!Number.isSafeInteger(delta)||delta===0||Math.abs(delta)>100000||l.balance+delta<0||l.balance+delta>MAX_BALANCE)return false;if(awardId!==null&&(!str(awardId,100)||l.awards.includes(awardId)))return false;
-  const id=awardId||'tx:'+((l.sequence+=1));if(awardId)l.awards=limit([...l.awards,awardId],500);l.balance+=delta;l.entries=limit([...l.entries,{id,delta,balance:l.balance,label:str(label,80)||'Story transaction',at:Math.floor(clock)}],100);pulse('story.transaction',str(label,80),{delta,balance:l.balance},false);return true}
- function resetStoryLedger(){state.ledger={balance:0,sequence:0,entries:[],awards:[]};state.life.bank=0;return true}
+ // Monetary mutations pass through one synchronous commit. Compatibility fields use whole rupees.
+ const notes=[500,200,100,50,20,10,5,2,1];
+ function split(paise){let n=paise/100;return notes.map(value=>{const count=Math.floor(n/value);n-=count*value;return count})}
+ function total(wallet){return wallet.reduce((n,count,i)=>n+count*notes[i]*100,0)}
+ const prior=src.commerce||{};
+ state.commerce={
+  wallet:Array.isArray(prior.wallet)&&prior.wallet.length===notes.length&&prior.wallet.every(n=>Number.isSafeInteger(n)&&n>=0)&&total(prior.wallet)===state.ledger.balance*100?prior.wallet.slice():split(state.ledger.balance*100),
+  atm:integer(prior.atm,0,MAX_BALANCE,25000),revision:integer(prior.revision,0,1e12),
+  wardrobe:[0,...[1,2,3,4,5].filter(i=>prior.wardrobe?.includes?.(i))],shirt:0,stock:{},receipts:[],visits:{}
+ };
+ const book=state.commerce;
+ if(book.wardrobe.includes(prior.shirt))book.shirt=prior.shirt;
+ const safeKey=k=>typeof k==='string'&&/^s[0-9]+$/.test(k);
+ for(const k of Object.keys(prior.stock||{}).slice(-400))if(safeKey(k))book.stock[k]=integer(prior.stock[k],0,12);
+ for(const k of Object.keys(prior.visits||{}).slice(-400))if(safeKey(k))book.visits[k]=integer(prior.visits[k],0,100000);
+ if(Array.isArray(prior.receipts))book.receipts=prior.receipts.filter(r=>r&&typeof r.id==='string'&&Number.isSafeInteger(r.amount)).slice(-40).map(copy);
+ const nextId=()=>'local:'+ (book.revision+1);
+ const wallet=()=>({notes:notes.slice(),...copy(book),bank:state.life.bank});
+ function settle(id,delta,bankDelta,label,entity,apply=()=>{},awardId=null,atmDelta=0){
+  const ledger=state.ledger,balance=total(book.wallet)+delta,bank=state.life.bank*100+bankDelta;
+  if(id!==nextId()||![delta,bankDelta].every(n=>Number.isSafeInteger(n)&&n%100===0&&Math.abs(n)<=10000000)||
+     !delta&&!bankDelta||balance<0||bank<0||Math.max(balance,bank)>MAX_BALANCE*100||book.atm+atmDelta<0||book.atm+atmDelta>MAX_BALANCE)return null;
+  if(awardId!==null&&(!str(awardId,100)||ledger.awards.includes(awardId)))return null;
+  const after=book.wallet.slice();let change=0;
+  if(delta<0){
+   let due=-delta;
+   for(let i=0;i<notes.length;i++){const used=Math.min(after[i],Math.floor(due/(notes[i]*100)));after[i]-=used;due-=used*notes[i]*100}
+   if(due){const i=after.findLastIndex((count,i)=>count&&notes[i]*100>due);if(i<0)return null;after[i]--;change=notes[i]*100-due}
+  }
+  split(Math.max(delta,0)+change).forEach((n,i)=>after[i]+=n);
+  if(total(after)!==balance)return null;
+  const receipt={id,entity,amount:Math.max(Math.abs(delta),Math.abs(bankDelta)),change,delta,bankDelta,at:Math.floor(clock),label:str(label,80)};
+  book.wallet=after;book.revision++;book.atm+=atmDelta;state.life.bank=bank/100;ledger.balance=balance/100;
+  if(awardId)ledger.awards=limit([...ledger.awards,awardId],500);
+  ledger.sequence++;ledger.entries=limit([...ledger.entries,{id:awardId||id,delta:delta/100,balance:ledger.balance,label:receipt.label,at:receipt.at}],100);
+  book.receipts=limit([...book.receipts,receipt],40);
+  apply();
+  pulse('story.transaction',receipt.label,{correlation:id,entity,delta:delta/100,balance:ledger.balance,bank:state.life.bank},false);
+  return copy(receipt)
+ }
+ function transaction(delta,label,awardId=null){return Number.isSafeInteger(delta)&&!!settle(nextId(),delta*100,0,label,'story',undefined,awardId)}
+ function resetStoryLedger(){state.ledger={balance:500,sequence:0,entries:[],awards:[]};state.life.bank=0;Object.assign(book,{revision:book.revision+1,wallet:split(50000),stock:{},wardrobe:[0],shirt:0,visits:{},receipts:[],atm:25000});pending=null;return true}
+ let pending=null;
+ function offerItem(seller,item,price,kind='goods',shirt=0){
+  if(!str(seller)||!str(item)||!Number.isSafeInteger(price)||price<1||price>5000||!['food','drink','goods','shirt','ticket'].includes(kind))return null;
+  if(kind==='shirt'&&(![1,2,3,4,5].includes(shirt)||book.wardrobe.includes(shirt)))return null;
+  const entity='s'+hash(seller),key='s'+hash(seller+'|'+item+'|'+Math.floor(clock/DAY)),visits=book.visits[entity]||0;
+  const remaining=book.stock[key]??12;
+  if(!remaining)return null;
+  const floor=Math.ceil(price*(kind==='ticket'?1:Math.min(1,.79+hash(seller)%16/100+(remaining<=3?.09:0)-(visits>=3?.05:0))));
+  pending={entity,key,item,kind,shirt,price,ask:price,floor,remaining,visits,round:0,expires:clock+2,id:nextId(),token:'offer:'+ ++seq};
+  return copy(pending)
+ }
+ function bargain(token,n){
+  const q=pending;
+  if(!q||q.token!==token||q.expires<=clock||q.kind==='ticket'||q.round>=2||!Number.isSafeInteger(n)||n<1||n>=q.ask)return null;
+  q.round++;
+  if(n<q.floor*.65)q.reply='refused';
+  else if(n<q.floor){q.ask=Math.ceil((q.ask+q.floor)/2);q.reply='counter'}
+  else{q.ask=n;q.round=2;q.reply='accepted'}
+  return copy(q)
+ }
+ function cancel(token){if(pending?.token===token)pending=null}
+ function checkout(token){
+  const q=pending;if(!q||token!==q.token||q.expires<=clock||q.id!==nextId())return null;
+  const receipt=settle(q.id,-100*q.ask,0,q.item,q.entity,()=>{
+   pending=null;book.stock[q.key]=q.remaining-1;book.visits[q.entity]=q.visits+1;
+   if(q.kind==='shirt'){book.wardrobe.push(q.shirt);book.shirt=q.shirt}
+   for(const table of [book.stock,book.visits])if(Object.keys(table).length>400)delete table[Object.keys(table)[0]];
+   if(['drink','food'].includes(q.kind))perform(q.kind,q.item)
+  });
+  if(receipt)pulse('shop.sale',q.item,{entity:q.entity,correlation:q.id,remaining:q.remaining-1},true);
+  return receipt
+ }
+ function wear(i){if(!book.wardrobe.includes(i))return false;book.shirt=i;pulse('profile.updated','Changed shirt',{shirt:i});return true}
+
  function profile(form){const name=str(form?.name,32),age=Number(form?.age),home=form?.home;if(!name||!Number.isSafeInteger(age)||age<10||age>100||!validPlace(home))return false;state.profile={name,age,home};pulse('profile.updated','Updated fictional character profile',{},true);return true}
  function chooseCitizen(position,excluded=[]){if(!position||!Number.isFinite(position.x)||!Number.isFinite(position.z))return null;const skip=new Set(excluded);let best=null,bestScore=Infinity;for(const c of citizens.values()){if(skip.has(c.id))continue;const r=routine(c,clock,state.weather,places);if(r.activity==='sleeping'||r.activity==='resting indoors')continue;const p=places[r.place];if(!p)continue;const d=Math.hypot(p.x-position.x,p.z-position.z);const score=d+hash(c.id+':'+Math.floor(clock/60))%20;if(score<bestScore){bestScore=score;best=c}}return best?.id||null}
  function citizen(id){const c=citizens.get(id);return c?{...c,...routine(c,clock,state.weather,places),relationship:copy(relation(id))}:null}
@@ -111,16 +184,20 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
  function perform(action,label=action,price=0){const a=actions[action];if(!a||!Number.isSafeInteger(price)||price<0||price>5000)return false;if(price&&!transaction(-price,'Activity: '+str(label,50)))return false;for(const [i,k] of ['hunger','energy','thirst','wellbeing'].entries())state.life[k]=Math.max(0,Math.min(100,state.life[k]+a[i]));state.life.count++;pulse('life.activity',str(label,80),{},true);return true}
  function businessOpen(start,end,weatherSensitive=false){const h=(clock%DAY)/60;return (start<=end?h>=start&&h<end:h>=start||h<end)&&(!weatherSensitive||state.weather!=='rain')}
  function pinHash(p){return String(hash(seed+':local-game-pin:'+p))}
- function bank(action,amount,pin,oldPin=''){const l=state.life;if(clock<l.lockedUntil)return{ok:false,text:'Game PIN temporarily locked. Try again after 10 game minutes.'};if(!/^\d{4}$/.test(String(pin)))return{ok:false,text:'Use a fictional 4-digit GAME PIN, never a real PIN.'};if(action==='set'){if(l.pin&&l.pin!==pinHash(oldPin))return{ok:false,text:'Incorrect old game PIN.'};l.pin=pinHash(pin);l.failed=0;return{ok:true,text:'Local game PIN saved.'}}
+ function bank(action,amount,pin,oldPin='',id=nextId()){const l=state.life;if(clock<l.lockedUntil)return{ok:false,text:'Game PIN temporarily locked. Try again after 10 game minutes.'};if(!/^\d{4}$/.test(String(pin)))return{ok:false,text:'Use a fictional 4-digit GAME PIN, never a real PIN.'};if(action==='set'){if(l.pin&&l.pin!==pinHash(oldPin))return{ok:false,text:'Incorrect old game PIN.'};l.pin=pinHash(pin);l.failed=0;return{ok:true,text:'Local game PIN saved.'}}
  if(!l.pin)return{ok:false,text:'Set a fictional game PIN first.'};if(l.pin!==pinHash(pin)){if(++l.failed>=3){l.lockedUntil=Math.floor(clock)+10;l.failed=0}return{ok:false,text:'Incorrect game PIN.'}}l.failed=0;
  if(!Number.isSafeInteger(amount)||amount<1||amount>100000)return{ok:false,text:'Enter valid whole game credits.'};
- if(action==='deposit'&&l.bank+amount<=MAX_BALANCE&&transaction(-amount,'Bank deposit'))l.bank+=amount;else if(action==='withdraw'&&amount<=l.bank&&transaction(amount,'ATM withdrawal'))l.bank-=amount;else if(action==='pay'&&amount<=l.bank){l.bank-=amount;pulse('bank.transaction','Paid fictional City Services ₹'+amount,{},true)}else return{ok:false,text:'Insufficient credits or invalid request.'};pulse('bank.transaction','Game bank: '+action+' ₹'+amount,{},true);return{ok:true,text:'Virtual transaction complete.'}}
+ if(!['withdraw','deposit','pay'].includes(action))return{ok:false,text:'Unknown transaction.'};
+ const cash=action==='deposit'?-amount:action==='withdraw'?amount:0;
+ const r=settle(id,cash*100,(action==='deposit'?amount:-amount)*100,'Bank '+action+' ₹'+amount,'atm',undefined,null,-cash);
+ if(!r)return{ok:false,text:'Check funds, ATM reserves or expired request.'};
+ pulse('bank.transaction',r.label,{correlation:r.id,entity:'atm'},true);return{ok:true,text:'Virtual transaction complete.',receipt:r}}
  function callAction(id,action){const c=state.life.calls.find(v=>v.id===id);if(!c||c.status!=='ringing'||!['answered','declined','reported'].includes(action))return false;c.status=action;if(action==='reported')report('scam','Reported simulated suspicious caller');return true}
  function report(kind,note){if(!['scam','traffic','service','bug'].includes(kind)||!str(note,180))return false;state.life.reports=limit([...state.life.reports,{kind,note:str(note,180),at:Math.floor(clock)}],20);pulse('phone.report','Local '+kind+' report recorded',{},true);return true}
  function lifeDashboard(){const {pin,...l}=state.life;return {...copy(l),hasPin:!!pin,calls:l.calls.map(c=>{const d=callDefs.find(d=>d[0]===c.kind);return {...c,name:d[1],text:d[2],category:d[3]}})}}
- function snapshot(){return copy(state)}
+ function snapshot(){return copy({...state,seq})}
  function dashboard(){const summary={};for(const c of citizens.values()){const a=routine(c,clock,state.weather,places).activity;summary[a]=(summary[a]||0)+1}return{day:Math.floor(clock/DAY)+1,minute:Math.floor(clock%DAY),weather:state.weather,population:citizens.size,activities:summary,profile:copy(state.profile),contacts:Object.keys(state.relations).map(citizen),invite:copy(state.invite),messages:copy(state.messages),journal:copy(state.journal),events:copy(state.events),ledger:copy(state.ledger),life:lifeDashboard()}}
- return{perform,businessOpen,bank,callAction,report,lifeDashboard,tick,subscribe,meet,talk,offer,inviteAction,finishMeet,profile,chooseCitizen,citizen,snapshot,dashboard,transaction,resetStoryLedger,balance:()=>state.ledger.balance,minute:()=>clock%DAY,absoluteMinute:()=>clock,day:()=>Math.floor(clock/DAY)+1,invitation:()=>copy(state.invite)};
+ return{nextId,wallet,offerItem,bargain,checkout,cancel,wear,shirt:()=>book.shirt,perform,businessOpen,bank,callAction,report,lifeDashboard,tick,subscribe,meet,talk,offer,inviteAction,finishMeet,profile,chooseCitizen,citizen,snapshot,dashboard,transaction,resetStoryLedger,balance:()=>state.ledger.balance,minute:()=>clock%DAY,absoluteMinute:()=>clock,day:()=>Math.floor(clock/DAY)+1,invitation:()=>copy(state.invite)};
 }
 globalThis.GKPJeeva=Object.freeze({create,roster,routine,classify,DAY,VERSION});if(typeof window!=='undefined')window.GKPJeeva=globalThis.GKPJeeva;
 })();
