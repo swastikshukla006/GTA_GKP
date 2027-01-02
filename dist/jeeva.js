@@ -197,7 +197,11 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
  function lifeDashboard(){const {pin,...l}=state.life;return {...copy(l),hasPin:!!pin,calls:l.calls.map(c=>{const d=callDefs.find(d=>d[0]===c.kind);return {...c,name:d[1],text:d[2],category:d[3]}})}}
  function snapshot(){return copy({...state,seq})}
  function dashboard(){const summary={};for(const c of citizens.values()){const a=routine(c,clock,state.weather,places).activity;summary[a]=(summary[a]||0)+1}return{day:Math.floor(clock/DAY)+1,minute:Math.floor(clock%DAY),weather:state.weather,population:citizens.size,activities:summary,profile:copy(state.profile),contacts:Object.keys(state.relations).map(citizen),invite:copy(state.invite),messages:copy(state.messages),journal:copy(state.journal),events:copy(state.events),ledger:copy(state.ledger),life:lifeDashboard()}}
- return{nextId,wallet,offerItem,bargain,checkout,cancel,wear,shirt:()=>book.shirt,perform,businessOpen,bank,callAction,report,lifeDashboard,tick,subscribe,meet,talk,offer,inviteAction,finishMeet,profile,chooseCitizen,citizen,snapshot,dashboard,transaction,resetStoryLedger,balance:()=>state.ledger.balance,minute:()=>clock%DAY,absoluteMinute:()=>clock,day:()=>Math.floor(clock/DAY)+1,invitation:()=>copy(state.invite)};
+ function travel(correlation,entity,stage){
+  if(!['station','airport','away','cantt'].includes(entity)||!['hall','ticket','checked','cabin','moving','arrived','exit','complete'].includes(stage))return false;
+  pulse('travel.update',entity+' · '+stage,{entity,correlation,stage},true);return true
+ }
+ return{travel,nextId,wallet,offerItem,bargain,checkout,cancel,wear,shirt:()=>book.shirt,perform,businessOpen,bank,callAction,report,lifeDashboard,tick,subscribe,meet,talk,offer,inviteAction,finishMeet,profile,chooseCitizen,citizen,snapshot,dashboard,transaction,resetStoryLedger,balance:()=>state.ledger.balance,minute:()=>clock%DAY,absoluteMinute:()=>clock,day:()=>Math.floor(clock/DAY)+1,invitation:()=>copy(state.invite)};
 }
 globalThis.GKPJeeva=Object.freeze({create,roster,routine,classify,DAY,VERSION});if(typeof window!=='undefined')window.GKPJeeva=globalThis.GKPJeeva;
 })();

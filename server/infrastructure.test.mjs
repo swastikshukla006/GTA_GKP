@@ -11,7 +11,7 @@ for(const [mapped,software] of [[false,false],[false,true],[true,false]])test('c
  const get=n=>{if(!els.has(n))els.set(n,el(n));return els.get(n)};
  const document={getElementById:get,createElement:el,body:el('body'),addEventListener:(n,f)=>handlers.set(n,f),querySelectorAll:()=>[]};
  const window={addEventListener(){},GKPSettings:{get:()=>({quality:'medium',fps:true,weather:'rain',clock:'cycle',adaptive:true}),preset:()=>({label:'Medium',scale:.8,view:245,detail:1,cars:20,people:20,effects:true}),isOpen:()=>false},GKPhone:{isOpen:()=>false,isOnline:()=>false}};
- const context=vm.createContext({document,window,console,performance:{now:()=>performance.now()},requestAnimationFrame:f=>callbacks.push(f),innerWidth:800,innerHeight:450,devicePixelRatio:1,setTimeout:()=>1,clearTimeout(){},localStorage:{getItem:()=>null,setItem(){}},TextDecoder,DataView,Uint8Array,Uint16Array,Uint32Array,Float32Array,Blob,URL,Audio:class {constructor(src){this.src=src;this.paused=true;this.ended=false}play(){audioCalls.push(this.src);this.paused=false;if(!this.loop)this.ended=true;return Promise.resolve()}pause(){this.paused=true}},Image:class {async decode(){}},fetch:async path=>{let a=await readFile(new URL('../dist/'+path,import.meta.url));return{ok:true,redirected:false,arrayBuffer:async()=>a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength)}}});
+ const memory=new Map();const context=vm.createContext({document,window,console,performance:{now:()=>performance.now()},requestAnimationFrame:f=>callbacks.push(f),innerWidth:800,innerHeight:450,devicePixelRatio:1,setTimeout:()=>1,clearTimeout(){},localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)},TextDecoder,DataView,Uint8Array,Uint16Array,Uint32Array,Float32Array,Blob,URL,Audio:class {constructor(src){this.src=src;this.paused=true;this.ended=false}play(){audioCalls.push(this.src);this.paused=false;if(!this.loop)this.ended=true;return Promise.resolve()}pause(){this.paused=true}},Image:class {async decode(){}},fetch:async path=>{let a=await readFile(new URL('../dist/'+path,import.meta.url));return{ok:true,redirected:false,arrayBuffer:async()=>a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength)}}});
  for(const file of ['city.js','geo-data.js','routing.js','models.js','lighting.js','landmark-profiles.js','architecture.js','ecosystem.js','street-life.js','street-scene.js','jeeva.js','world-scale.js','library-scene.js'])vm.runInContext(await readFile(new URL('../dist/'+file,import.meta.url),'utf8'),context,{filename:file});
 
  if(mapped){const root=new URL('../dist/assets/world/',import.meta.url),manifest=JSON.parse(await readFile(new URL('manifest.json',root),'utf8')),read=async n=>JSON.parse(gunzipSync(await readFile(new URL(n,root))).toString());window.GU_GEO=await read(manifest.network);window.GU_GEO.roads=(await Promise.all(manifest.roads.map(read))).flat();window.GU_GEO.buildings=(await Promise.all(manifest.buildings.map(read))).flat();}
@@ -22,6 +22,7 @@ for(const [mapped,software] of [[false,false],[false,true],[true,false]])test('c
  frame();get('playBtn').onclick();assert.equal(window.GKGame.started(),true);
  // Explicit button and hotkey both enter and safely exit the nearest parked vehicle.
  assert.ok(t.nearest(),"starter vehicle within entry range");if(t.nearest()){get('vehicleBtn').onclick();assert.ok(t.vehicle());event('f');assert.equal(t.vehicle(),null)}
+ for(let i=0;i<10;i++){event('f');assert.ok(t.vehicle());event('f');assert.equal(t.vehicle(),null)}
  if(mapped){const g=window.GKGame.places.find(p=>p.id==='modi');const path=t.legalRoute(window.GKGame.position().x,window.GKGame.position().z,g.x,g.z,false);assert.ok(path.length>1);for(let i=1;i<path.length;i++)assert.ok(path[i-1].edges.some(e=>window.GKPRouting.canLeave(e,path[i-1])&&(e.a===path[i]||e.b===path[i])));console.log('Mapped legal route nodes',path.length);}
  const initial=t.cam(),orbit=get('world').listeners,ptr=(x,y)=>({pointerType:'mouse',button:0,pointerId:1,clientX:x,clientY:y,preventDefault(){}});
  orbit.pointerdown(ptr(0,0));orbit.pointermove(ptr(80,40));orbit.pointerup(ptr(80,40));assert.notEqual(t.cam().cameraYaw,initial.cameraYaw);assert.ok(t.cam().cameraPitch>initial.cameraPitch);
@@ -34,6 +35,21 @@ for(const [mapped,software] of [[false,false],[false,true],[true,false]])test('c
  assert.equal(a.ended,true);assert.equal(a.score,mode==='cricket'?36:5);event('e');assert.equal(t.inside(),null)}
  t.recreation('cricket');frame();const lost=t.inside();for(let i=0;i<3;i++)t.matchStep(lost,4);assert.equal(lost.wickets,3);assert.ok(lost.ended);event('x');
  const balance=window.GKGame.balance();t.recreation('zoo');assert.equal(window.GKGame.balance(),balance-30);for(const z of [-6,0,6]){t.inside().z=z;frame();event('e')}assert.equal(t.inside().seen,7);event('x');assert.equal(t.inside(),null);
+
+ for(const stop of ['station','airport']){
+  t.place(stop);const before=window.GKGame.balance(),fare=stop==='station'?25:180;
+  event('j');let a=t.inside();assert.equal(a.stage,'hall');frame();
+  a.z=-2;event('e');assert.equal(window.GKGame.balance(),before-fare);event('x');assert.equal(window.GKGame.balance(),before);
+  event('e');a.z=2;event('e');assert.equal(a.stage,'checked');
+  for(let leg=0;leg<(stop==='airport'?2:1);leg++){
+   a.z=6;event('e');assert.equal(a.stage,'cabin');frame();
+   a.z=0;event('e');assert.equal(a.stage,'moving');frame();
+   const saved=window.GKPWorldScale.readSave(memory.get('gu_save_v2'));assert.equal(saved.pass.stage,'moving');assert.equal(saved.jeeva.ledger.balance,before-fare);
+   event('e');assert.equal(a.stage,'moving');a.time=stop==='station'?11.999:19.999;frame();assert.equal(a.stage,'arrived');
+   a.z=4.5;event('e');assert.equal(a.stage,'exit');a.z=5;event('e');
+  }
+  assert.equal(t.inside(),null);assert.equal(window.GKGame.balance(),before-fare)
+ }
  t.place('station');event('b');assert.equal(t.inside().type,'train');frame();let indoorCapture=false;window.GKGame.capture(b=>indoorCapture=!!b);frame();assert.ok(indoorCapture);
  event('e');assert.equal(t.inside(),null);event('b');t.inside().z=4.7;event('e');assert.equal(t.inside().trip,12);t.inside().trip=0;event('e');assert.equal(t.inside(),null);
  t.place('airport');event('b');assert.equal(t.inside().type,'flight');t.inside().speed=32;event('q');frame();assert.ok(t.inside().y>0);up('q');event('e');assert.equal(t.inside().type,'flight');event('z');for(let i=0;i<10&&t.inside().y>0;i++)frame();up('z');assert.equal(t.inside().y,0);event('e');assert.equal(t.inside(),null);
