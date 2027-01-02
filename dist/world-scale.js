@@ -22,5 +22,22 @@ function gradeRoads(roads){const levels=new Map(),queue=[];function seed(n,h){if
  for(let i=0;i<queue.length;i++){const n=queue[i],h=levels.get(n);for(const r of n.edges||[]){if(r.bridge||r.tunnel)continue;const q=r.a===n?r.b:r.a,v=Math.sign(h)*Math.max(0,Math.abs(h)-r.len*.105);if(Math.abs(v)>.02)seed(q,v)}}
  for(const r of roads){r.gradeA=levels.get(r.a)||0;r.gradeB=levels.get(r.b)||0}return roads}
 function roadHeight(r,t){return (r.gradeA||0)+((r.gradeB||0)-(r.gradeA||0))*Math.max(0,Math.min(1,t/r.len))}
-window.GKPWorldScale={gradeRoads,roadHeight,normalize,migratePosition,angle,direction,consist};
+// Half-open grid in the bundled metric projection. Regional roads keep their coordinates.
+const core=Object.freeze({west:-3250,east:1750,north:-2250,south:2750,x:-750,z:250,chunk:250});
+function zone(x,z){
+ const i=Math.floor((x-core.west)/core.chunk),j=Math.floor((z-core.north)/core.chunk);
+ return i>=0&&i<20&&j>=0&&j<20?'city:'+String(j*20+i).padStart(3,'0'):'region:'+i+','+j
+}
+function checksum(value){
+ let sum=0;for(const ch of JSON.stringify(value))sum=(Math.imul(sum,31)+ch.codePointAt(0))>>>0;
+ return sum.toString(16)
+}
+function readSave(raw){
+ try{
+  const v=JSON.parse(raw);if(!Number.isInteger(v?.stage)||v.stage<0||v.stage>8)return null;
+  if(v.version>=5){const {check,...data}=v;if(v.version!==5||check!==checksum(data))return null}
+  return v
+ }catch{return null}
+}
+window.GKPWorldScale={core,zone,checksum,readSave,gradeRoads,roadHeight,normalize,migratePosition,angle,direction,consist};
 })();
