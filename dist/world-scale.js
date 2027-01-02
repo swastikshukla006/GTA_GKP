@@ -39,5 +39,72 @@ function readSave(raw){
   return v
  }catch{return null}
 }
-window.GKPWorldScale={core,zone,checksum,readSave,gradeRoads,roadHeight,normalize,migratePosition,angle,direction,consist};
+// Rear axle bicycle model in metres and seconds. Grip is shared between
+// longitudinal braking and cornering. Rates are stable at a fixed 30 Hz.
+function drive(v,s,input,turn,handbrake,rain,limit,dt){
+ const abs=Math.abs(v.speed),grip=9.81*(1-.38*rain),stop=handbrake||input*v.speed<0;
+ const brake=Math.min(s.brake,grip)*(handbrake?.84:1);
+ const steerTarget=s.steer*turn/(1+.003*abs*abs);
+ const steer=steerTarget+((v.steer||0)-steerTarget)*Math.exp(-dt*8);
+ const propulsion=input*s.accel*(input<0?.58:1)*(1-.55*Math.min(1,abs/limit)**2);
+ const drag=.3+.004*abs*abs+(abs>limit?3:0);
+ const accel=stop?-Math.sign(v.speed)*brake:Math.max(-grip,Math.min(grip,propulsion))-Math.sign(v.speed)*drag;
+ let speed=v.speed+accel*dt;
+ if(speed*v.speed<0&&(stop||!input))speed=0;
+ speed=Math.max(-Math.min(limit*.4,8),Math.min(speed,Math.max(limit,abs)));
+ const lateral=Math.sqrt(Math.max(0,grip*grip-Math.min(grip*.95,Math.abs(accel))**2));
+ const maxRate=Math.min(2,lateral/Math.max(.1,abs));
+ const target=speed*Math.tan(steer)/s.wheelbase;
+ const rate=Math.max(-maxRate,Math.min(maxRate,target));
+ const yawRate=Math.abs(speed)<.08?0:Math.max(-maxRate,Math.min(maxRate,rate+((v.yawRate||0)-rate)*Math.exp(-dt*(handbrake?4:10))));
+ const slip=Math.atan(.48*Math.tan(steer))*Math.min(1,abs/2)*(handbrake?1.35:1);
+ const travel=v.yaw+yawRate*dt*.5+slip;
+ return {speed,steer,yawRate,yaw:v.yaw+yawRate*dt,dx:Math.sin(travel)*speed*dt,dz:Math.cos(travel)*speed*dt,braking:stop}
+}
+// Critically damped analytic step. Clamp the result, not just the desired camera.
+function spring(position,velocity,target,dt,rate=14){
+ const q=Math.exp(-dt*rate);
+ return position.map((p,i)=>{
+  const error=p-target[i],j=velocity[i]+error*rate;
+  velocity[i]=(velocity[i]-j*rate*dt)*q;
+  return target[i]+(error+j*dt)*q
+ })
+}
+function clearArm(origin,end,blocked){
+ const x=end[0]-origin[0],z=end[2]-origin[2],count=Math.ceil(Math.hypot(x,z)/.38);
+ for(let i=1;i<=count;i++)if(blocked(origin[0]+x*i/count,origin[2]+z*i/count,.31)){
+  const t=Math.max(.025,(i-1)/count);
+  return origin.map((v,k)=>v+(end[k]-v)*t)
+ }
+ return end
+}
+// Route around the parked body's expanded rectangle in car-local space.
+// A blocked door or path never teleports the driver through a wall.
+function approach(start,s,blocked,exit=false){
+ const w=s.width/2+.28,l=s.len/2+.37;
+ const door={x:-w-.39,z:-.12};
+ const clear=(a,b)=>{
+  const count=Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.22)||1;
+  for(let i=1;i<=count;i++){
+   const x=a.x+(b.x-a.x)*i/count,z=a.z+(b.z-a.z)*i/count;
+   if(Math.abs(x)<w-.001&&Math.abs(z)<l-.001||blocked(x,z))return false
+  }
+  return true
+ };
+ if(blocked(door.x,door.z)||blocked(-w-.45,.58))return null;
+ if(exit)return {points:[door],length:0};
+ const paths=[[door]];
+ for(const z of [l,-l])paths.push([{x:-w,z},door],[{x:w,z},{x:-w,z},door]);
+ let best=null;
+ for(const steps of paths){
+  let last=start,length=0;
+  for(const p of steps){
+   if(!clear(last,p)){length=Infinity;break}
+   length+=Math.hypot(last.x-p.x,last.z-p.z);last=p
+  }
+  if(Number.isFinite(length)&&(!best||length<best.length))best={points:[start,...steps],length}
+ }
+ return best
+}
+window.GKPWorldScale={drive,spring,clearArm,approach,core,zone,checksum,readSave,gradeRoads,roadHeight,normalize,migratePosition,angle,direction,consist};
 })();

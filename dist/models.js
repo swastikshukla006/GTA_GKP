@@ -27,15 +27,42 @@ function parse(bytes) {
  return{json,primitives,image};
 }
 function create(gl,onReady=()=>{}) {
- const cache=new Map(),pending=new Set(),failed=new Set(),todo=[];let loading=0;
+ const cache=new Map(),pending=new Set(),failed=new Set(),retries=new Map(),todo=[];let loading=0;
  function texture(){const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));return tex}
  const white=texture(),flat=texture();gl.bindTexture(gl.TEXTURE_2D,flat);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,255,255]));
- async function upload(blob){const tex=texture(),u=URL.createObjectURL(blob);try{const img=new Image();img.src=u;await img.decode();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.generateMipmap(gl.TEXTURE_2D);const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return tex}finally{URL.revokeObjectURL(u)}}
- async function load(name){const r=await fetch('assets/models/'+manifest[name].file);if(!r.ok||r.redirected)throw Error('Model not available');const data=parse(await r.arrayBuffer()),textures=await Promise.all((data.json.images||[]).map((_,i)=>upload(data.image(i))));const tex=(ref,fallback)=>ref?textures[data.json.textures[ref.index].source]||fallback:fallback;
+ async function upload(blob){const tex=texture(),u=URL.createObjectURL(blob);try{const img=new Image();img.src=u;await img.decode();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.generateMipmap(gl.TEXTURE_2D);const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return tex}catch(error){gl.deleteTexture(tex);throw error}finally{URL.revokeObjectURL(u)}}
+ async function load(name){const r=await fetch('assets/models/'+manifest[name].file);if(!r.ok||r.redirected)throw Error('Model not available');const data=parse(await r.arrayBuffer());
+ const uploaded=await Promise.allSettled((data.json.images||[]).map((_,i)=>upload(data.image(i))));
+ const failure=uploaded.find(x=>x.status==='rejected');
+ if(failure){
+  for(const x of uploaded)if(x.status==='fulfilled')gl.deleteTexture(x.value);
+  throw failure.reason
+ }
+ const textures=uploaded.map(x=>x.value);
+ const tex=(ref,fallback)=>ref?textures[data.json.textures[ref.index].source]||fallback:fallback;
  const result=data.primitives.map(p=>{const b=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,p.verts,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,p.indices,gl.STATIC_DRAW);const m=p.material,pbr=m.pbrMetallicRoughness||{};return{b,ib,n:p.indices.length,stride:44,uv:true,pivot:p.pivot,wheel:p.wheel,pose:p.pose,material:{base:tex(pbr.baseColorTexture,white),normal:tex(m.normalTexture,flat),mr:tex(pbr.metallicRoughnessTexture,white),rough:pbr.roughnessFactor??1,metal:pbr.metallicFactor??1,normalStrength:m.normalTexture?(m.normalTexture.scale??1):0,baseFactor:pbr.baseColorFactor||[1,1,1,1],alpha:m.alphaMode==='MASK'?(m.alphaCutoff??.5):0}}});cache.set(name,result);onReady(name);
  }
- function pump(){while(loading<2&&todo.length){const name=todo.shift();loading++;load(name).catch(e=>{failed.add(name);console.warn('Model fallback:',name,e.message)}).finally(()=>{pending.delete(name);loading--;pump()})}}
- function get(name){if(!manifest[name])return null;if(!cache.has(name)&&!pending.has(name)&&!failed.has(name)){pending.add(name);todo.push(name);pump()}return cache.get(name)||null}
+ // Retry transient failures only when the asset is needed again. Never queue
+ // duplicate loads or retry corrupt assets on every animation frame.
+ function pump(){
+  while(loading<2&&todo.length){
+   const name=todo.shift();loading++;
+   load(name).then(()=>{failed.delete(name);retries.delete(name)}).catch(e=>{
+    failed.add(name);
+    const attempts=(retries.get(name)?.attempts||0)+1;
+    retries.set(name,{attempts,at:performance.now()+(attempts===1?2500:15000)});
+    console.warn('Model fallback:',name,e.message)
+   }).finally(()=>{pending.delete(name);loading--;pump()})
+  }
+ }
+ function get(name){
+  if(!Object.hasOwn(manifest,name))return null;
+  const retry=retries.get(name);
+  if(!cache.has(name)&&!pending.has(name)&&(!retry||retry.attempts<3&&performance.now()>=retry.at)){
+   pending.add(name);todo.push(name);pump()
+  }
+  return cache.get(name)||null
+ }
  return{get,white,flat,manifest,stats:()=>({loaded:[...cache.keys()],failed:[...failed],pending:[...pending]})};
 }
 window.GKPModels={parse,create,manifest};

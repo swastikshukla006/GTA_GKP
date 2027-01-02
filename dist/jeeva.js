@@ -8,7 +8,7 @@ const names=['Aman','Riya','Kabir','Ananya','Vivek','Ishita','Rohan','Sana','Arj
 const surnames=['Verma','Singh','Mishra','Gupta','Khan','Yadav','Rai','Srivastava','Maurya','Pandey','Ansari','Kumar'];
 const careers=['student','shop assistant','mechanic','delivery worker','office worker','vendor','railway employee','teacher'];
 const hobbies=['cricket','reading','music','food','cycling','photography'];
-const eventTypes=new Set(['shop.sale','civic.update','travel.update','city.hour','city.day','weather.changed','citizen.met','social.message','social.friend','social.invite','social.meet','story.transaction','profile.updated','life.activity','bank.transaction','phone.call','phone.report']);
+const eventTypes=new Set(['citizen.alert','shop.sale','civic.update','travel.update','city.hour','city.day','weather.changed','citizen.met','social.message','social.friend','social.invite','social.meet','story.transaction','profile.updated','life.activity','bank.transaction','phone.call','phone.report']);
 const integer=(v,min,max,fallback=min)=>Number.isSafeInteger(v)&&v>=min&&v<=max?v:fallback;
 const str=(v,max=80)=>typeof v==='string'?v.trim().replace(/[\x00-\x1f\x7f]/g,'').slice(0,max):'';
 const copy=v=>JSON.parse(JSON.stringify(v));
@@ -56,7 +56,7 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
  for(const c of Array.isArray(life.calls)?life.calls.slice(-20):[]){if(c&&callDefs.some(d=>d[0]===c.kind)&&['ringing','answered','declined','reported','missed'].includes(c.status)&&Number.isSafeInteger(c.at))state.life.calls.push({id:str(c.id,80),kind:c.kind,status:c.status,at:c.at})}
  for(const r of Array.isArray(life.reports)?life.reports.slice(-20):[])if(r&&['scam','traffic','service','bug'].includes(r.kind)&&str(r.note,180))state.life.reports.push({kind:r.kind,note:str(r.note,180),at:integer(r.at,0,MAX_DAY*DAY)});
  let clock=state.minute,lastHour=Math.floor(clock/60),lastDay=Math.floor(clock/DAY),seq=integer(src.seq,0,1e12);
- for(const [id,r] of Object.entries(src.relations||{})){if(!validId(id)||!r||typeof r!=='object')continue;state.relations[id]={meetings:integer(r.meetings,0,100000),trust:integer(r.trust,0,100),last:integer(r.last,0,MAX_DAY*DAY),lastTrust:integer(r.lastTrust,-1,MAX_DAY*DAY,-1),friend:!!r.friend}}
+ for(const [id,r] of Object.entries(src.relations||{})){if(!validId(id)||!r||typeof r!=='object')continue;state.relations[id]={meetings:integer(r.meetings,0,100000),trust:integer(r.trust,0,100),last:integer(r.last,0,MAX_DAY*DAY),lastTrust:integer(r.lastTrust,-1,MAX_DAY*DAY,-1),warnedAt:integer(r.warnedAt,-100,MAX_DAY*DAY,-100),friend:!!r.friend}}
  for(const m of Array.isArray(src.messages)?src.messages.slice(-120):[])if(m&&validId(m.npc)&&['player','npc'].includes(m.from)&&str(m.text,250))state.messages.push({npc:m.npc,from:m.from,text:str(m.text,250),at:integer(m.at,0,MAX_DAY*DAY)});
  for(const e of Array.isArray(src.events)?src.events.slice(-80):[])if(e&&eventTypes.has(e.type)&&typeof e.label==='string')state.events.push({id:str(e.id,80),entity:str(e.entity),correlation:str(e.correlation),type:e.type,label:str(e.label,120),at:integer(e.at,0,MAX_DAY*DAY)});
  for(const e of Array.isArray(src.journal)?src.journal.slice(-70):[])if(e&&str(e.label,120))state.journal.push({label:str(e.label,120),at:integer(e.at,0,MAX_DAY*DAY)});
@@ -142,7 +142,7 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
   return copy(receipt)
  }
  function transaction(delta,label,awardId=null){return Number.isSafeInteger(delta)&&!!settle(nextId(),delta*100,0,label,'story',undefined,awardId)}
- function resetStoryLedger(){state.ledger={balance:500,sequence:0,entries:[],awards:[]};state.life.bank=0;Object.assign(book,{revision:book.revision+1,wallet:split(50000),stock:{},wardrobe:[0],shirt:0,visits:{},receipts:[],atm:25000});pending=null;return true}
+ function resetStoryLedger(){state.booking=null;state.ledger={balance:500,sequence:0,entries:[],awards:[]};state.life.bank=0;Object.assign(book,{revision:book.revision+1,wallet:split(50000),stock:{},wardrobe:[0],shirt:0,visits:{},receipts:[],atm:25000});pending=null;return true}
  let pending=null;
  function offerItem(seller,item,price,kind='goods',shirt=0){
   if(!str(seller)||!str(item)||!Number.isSafeInteger(price)||price<1||price>5000||!['food','drink','goods','shirt','ticket'].includes(kind))return null;
@@ -228,11 +228,57 @@ function create({places={},saved=null,legacyCash=0,seed='gkp-v11',onEvent=()=>{}
   if(!foot&&d<=step&&++c.index===c.route.length){c.park={x:c.x,z:c.z,yaw:c.yaw};caseStep('approach')}
  }
  function incident(){if(!state.incident)return null;const {route,...c}=state.incident;return copy(c)}
- function travel(correlation,entity,stage){
-  if(!['station','airport','away','cantt'].includes(entity)||!['hall','ticket','checked','cabin','moving','arrived','exit','complete'].includes(stage))return false;
-  pulse('travel.update',entity+' · '+stage,{entity,correlation,stage},true);return true
+ // One current booking per local story. The renderer owns only room coordinates
+ // and the elapsed animation clock. Never deduct or refund money from a view.
+ const destinations={station:'cantt',cantt:'station',airport:'away',away:'airport'};
+ const allowed={ticket:['checked','hall'],checked:['cabin','hall'],cabin:['moving'],moving:['arrived'],arrived:['exit'],exit:['complete','checked']};
+ const validTrip=t=>t&&typeof t.id==='string'&&/^journey:local:[0-9]+$/.test(t.id)&&Object.hasOwn(destinations,t.from)&&Object.hasOwn(allowed,t.stage);
+ const reservation=(id,from,stage)=>({id,from,stage,seat:'4A',fare:from==='airport'||from==='away'?180:25});
+ state.booking=validTrip(src.booking)?reservation(src.booking.id,src.booking.from,src.booking.stage):null;
+ const booking=()=>state.booking?copy(state.booking):null;
+ function restoreTravel(pass){
+  // Pre-upgrade v5 saves carried their stage in the room alone.
+  if(!pass||pass.stage==='hall')return !state.booking;
+  const t=reservation(pass.tripId,pass.from,pass.stage);
+  if(!validTrip(t))return false;
+  if(!state.booking&&src.booking===undefined)state.booking=t;
+  return state.booking?.id===t.id&&state.booking.stage===t.stage&&state.booking.from===t.from
  }
- return{dispatch,recall,respond,incident,travel,nextId,wallet,offerItem,bargain,checkout,cancel,wear,shirt:()=>book.shirt,perform,businessOpen,bank,callAction,report,lifeDashboard,tick,subscribe,meet,talk,offer,inviteAction,finishMeet,profile,chooseCitizen,citizen,snapshot,dashboard,transaction,resetStoryLedger,balance:()=>state.ledger.balance,minute:()=>clock%DAY,absoluteMinute:()=>clock,day:()=>Math.floor(clock/DAY)+1,invitation:()=>copy(state.invite)};
+ function travel(id,from,stage){
+  const prev=state.booking,refund=stage==='hall',fresh=stage==='ticket';
+  const next=reservation(id,from,stage);
+  if(fresh){
+   if(prev||!validTrip(next)||id!=='journey:'+nextId()||from==='away')return false
+  }else{
+   if(!prev||prev.id!==id||!allowed[prev.stage].includes(stage)||prev.from!==from)return false;
+   if(refund&&from==='away'||prev.stage==='exit'&&((from==='away')!==(stage==='checked')))return false;
+   if(stage==='exit')next.from=destinations[from]
+  }
+  const commit=()=>{state.booking=refund||stage==='complete'?null:next};
+  if(fresh||refund){
+   const delta=next.fare*(refund?100:-100);
+   if(!settle(nextId(),delta,0,refund?'Ticket refund':from==='airport'?'Return airfare':'Rail ticket',id,commit,refund?'refund:'+id:null))return false
+  }else commit();
+  pulse('travel.update',next.from+' · '+stage,{entity:next.from,correlation:id,stage,seat:next.seat},true);
+  return true
+ }
+ // The same projected stopping corridor is used by drivers in rain and daylight.
+ // Reject agents on a different deck or behind the rear axle.
+ function hazard(v,o,width,halfLength,wet){
+  const x=o.x-v.x,z=o.z-v.z;
+  if(Math.abs(x)>35||Math.abs(z)>35||Math.abs((v.deck||0)-(o.deck||0))>1.7)return false;
+  const dx=Math.sin(v.yaw),dz=Math.cos(v.yaw),ahead=x*dx+z*dz;
+  const stop=halfLength+.8+v.speed*.48+v.speed*v.speed/(wet?8:13);
+  return ahead>0&&ahead<stop&&Math.abs(x*dz-z*dx)<width*.5+.34
+ }
+ function reaction(id){
+  if(!validId(id))return;
+  const r=relation(id);
+  if(clock-(r.warnedAt??-100)<12)return;
+  r.warnedAt=Math.floor(clock);state.relations[id]=r;
+  pulse('citizen.alert',citizens.get(id).name+' paused for traffic',{entity:id,npc:id,weather:state.weather})
+ }
+ return{hazard,reaction,booking,restoreTravel,dispatch,recall,respond,incident,travel,nextId,wallet,offerItem,bargain,checkout,cancel,wear,shirt:()=>book.shirt,perform,businessOpen,bank,callAction,report,lifeDashboard,tick,subscribe,meet,talk,offer,inviteAction,finishMeet,profile,chooseCitizen,citizen,snapshot,dashboard,transaction,resetStoryLedger,balance:()=>state.ledger.balance,minute:()=>clock%DAY,absoluteMinute:()=>clock,day:()=>Math.floor(clock/DAY)+1,invitation:()=>copy(state.invite)};
 }
 globalThis.GKPJeeva=Object.freeze({create,roster,routine,classify,DAY,VERSION});if(typeof window!=='undefined')window.GKPJeeva=globalThis.GKPJeeva;
 })();

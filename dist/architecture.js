@@ -60,15 +60,20 @@ const white=[1,1,1];
 function vertex(a,p,n,tile,u,v,tint){a.push(...p,...n,...tint,...uv(tile,u,v))}
 function face(a,p,q,r,s,n,tile,tint=white){vertex(a,p,n,tile,0,1,tint);vertex(a,q,n,tile,1,1,tint);vertex(a,r,n,tile,1,0,tint);vertex(a,p,n,tile,0,1,tint);vertex(a,r,n,tile,1,0,tint);vertex(a,s,n,tile,0,0,tint)}
 function roof(a,p,q,r,y,tile){for(const [v,u,w] of [[p,.1,.1],[q,.9,.1],[r,.5,.9]])vertex(a,[v.x,y,v.z],[0,1,0],tile,u,w,white)}
-function geometry(b,profile,height,detail,triangles){
- const a=[],signs=[],shops=[],poly=b.poly,s=profile.s,tint=profile.tint;let area=0;
+function layout(b,profile,height){
+ const poly=b.poly;let area=0;
  for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];area+=p.x*q.z-q.x*p.z}
  const orientation=area>=0?1:-1;
  // Use the wall facing the nearest mapped road, supplied by the game.
  const edges=poly.map((p,i)=>{const q=poly[(i+1)%poly.length],dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz);return {p,q,d,dx:dx/(d||1),dz:dz/(d||1),nx:dz/(d||1)*orientation,nz:-dx/(d||1)*orientation,i}});
  let front=edges.reduce((best,e)=>e.d>best.d?e:best,edges[0]);
  if(profile.road){const r=profile.road;const score=e=>{const x=(e.p.x+e.q.x)/2,z=(e.p.z+e.q.z)/2,t=clamp(((x-r.a.x)*r.dx+(z-r.a.z)*r.dz),0,r.len);return Math.hypot(x-r.a.x-r.dx*t,z-r.a.z-r.dz*t)-Math.min(6,e.d)*.35};front=edges.filter(e=>e.d>1.4).reduce((best,e)=>score(e)<score(best)?e:best,front)}
- const floors=clamp(Math.round(height/2.65),1,8),storey=(height-.2)/floors;
+ const floors=clamp(Math.round((height-.2)/3.15),1,16),storey=(height-.2)/floors;
+ return {edges,front,floors,storey};
+}
+function geometry(b,profile,height,detail,triangles){
+ const {edges,front,floors,storey}=layout(b,profile,height);
+ const a=[],signs=[],shops=[],s=profile.s,tint=profile.tint;
  for(const e of edges){if(e.d<.08)continue;const n=[e.nx,0,e.nz],P=(u,y,off=0)=>[e.p.x+e.dx*u+e.nx*off,y,e.p.z+e.dz*u+e.nz*off],F=(u,v,y,h,off,tile,col=white)=>face(a,P(u,y,off),P(v,y,off),P(v,h,off),P(u,h,off),n,tile,col);
   // Coarse distant geometry uses one quad per edge.
   if(detail===0||e.d<1.1){F(0,e.d,.2,height,0,s.wall,tint);continue}
@@ -80,10 +85,27 @@ function geometry(b,profile,height,detail,triangles){
     if(f===0&&e===front&&!profile.commercial&&profile.style!=='temple')F(l,r,bottom,Math.min(top,bottom+.28),.017,profile.style==='colony'?2:s.trim,[.72,.71,.65]);
     // Actual frontage geometry rather than identical box-model windows.
     const commercial=profile.commercial&&e===front&&f===0&&bay>1.25,glazed=profile.style==='mall'||profile.style==='terminal';
-    const margin=bay*(glazed?.12:commercial?.07:.24),y0=bottom+storey*(commercial?.08:.29),y1=top-storey*(commercial?.22:.22);
+    const entry=f===0&&e===front&&j===Math.floor(bays/2)&&bay>1.35&&storey>2.22&&profile.style!=='temple';
+    const margin=entry?(bay-Math.min(commercial?1.65:1.05,bay-.26))/2:bay*(glazed?.12:commercial?.07:.24);
+    const y0=bottom+(entry?.025:commercial?.16:Math.min(.9,storey*.28)),y1=entry?bottom+2.12:Math.min(top-.24,bottom+2.28);
     if(y1-y0<.32||bay<.6)continue;
     if(profile.style==='temple'&&f===0&&!commercial){F(l+margin,r-margin,y0,y1,.024,7,[.7,.59,.43]);continue}
     F(l+margin-.04,r-margin+.04,y0-.05,y1+.05,.025,s.trim,[.77,.77,.74]);
+    // Shadowed reveals, 2.1 m entrance and projecting threshold.
+    if(entry||detail>1&&e===front){
+     for(const side of [-1,1]){
+      const u=side<0?l+margin:r-margin;
+      face(a,P(u,y0,.05),P(u,y0,.17),P(u,y1,.17),P(u,y1,.05),[-e.dx*side,0,-e.dz*side],s.trim,[.59,.57,.53]);
+      F(u-.043,u+.043,y0,y1+.075,.17,s.trim,tint)
+     }
+     face(a,P(l+margin,y0,.04),P(r-margin,y0,.04),P(r-margin,y0,.2),P(l+margin,y0,.2),[0,1,0],s.roof);
+     F(l+margin-.05,r-margin+.05,y1,y1+.075,.17,s.trim,tint);
+     if(entry){
+      F(l+margin,r-margin,y0,y1,.055,profile.commercial?4:5,[.48,.51,.52]);
+      F(r-margin-.17,r-margin-.12,y0+.82,y0+1.11,.12,3);
+      continue
+     }
+    }
     // Shutters on some commercial bays; open-looking glazing on the rest.
     F(l+margin,r-margin,y0,y1,.052,commercial&&((j+Math.floor(profile.r*9))%3===0)?5:s.glass,white);
     if(e===front&&!commercial&&profile.style==='colony'&&f===0&&bay>1.4&&j%2===0){F(l+margin,r-margin,bottom+.08,y1,.063,5,[.76,.71,.62]);F(l+margin-.06,r-margin+.06,y1,y1+.06,.12,s.trim)}
@@ -121,5 +143,5 @@ function geometry(b,profile,height,detail,triangles){
  }
  return {vertices:a,signs,shops,front,style:profile.style};
 }
-window.GKPArchitecture={info,geometry,maps,material,styles,profiles,key};
+window.GKPArchitecture={info,layout,geometry,maps,material,styles,profiles,key};
 })();

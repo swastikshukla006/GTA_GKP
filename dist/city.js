@@ -24,7 +24,8 @@ window.GU_CITY = {
  ['brd','BRD Medical College',26.8133038,83.4024766,'hospital','verified'],
  ['aiims','AIIMS Gorakhpur',26.74414,83.42164,'hospital','verified'],
  ['cantt','Gorakhpur Cantt',26.75109,83.41853,'station','verified'],
- ['airport','Airport Area',26.73971,83.44971,'terminal','verified'],
+ // OSM Gorakhpur Airport Road endpoint. Transfer interaction is fictional.
+ ['airport','Airport Road · simulated transfer',26.74698060,83.44801001,'terminal','approx'],
  ['nauka','Nauka Vihar',26.72513,83.39672,'park','verified'],
  ['zoo','Gorakhpur Zoo',26.7192,83.4084,'zoo','verified'],
  ['tara','Taramandal Planetarium',26.72755,83.38812,'planetarium','verified'],

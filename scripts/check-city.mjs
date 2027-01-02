@@ -32,3 +32,20 @@ for(const [id,name,y,x,,quality] of C.locations){
  const px=(x-lon)*k,pz=(lat-y)*111320;
  if(Math.hypot(px,pz)<8000)console.log(id,S.zone(px,pz),name,quality)
 }
+// Horizontal distance to polylines, not to sparse OSM vertices.
+// This checks site proximity only. A nearby road need not allow cars or foot traffic.
+function nearestLine(x,z,lines){
+ let best=Infinity;
+ for(const line of lines)for(let i=1;i<line.length;i++){
+  const [a,b]=line[i-1],[u,v]=line[i],dx=u-a,dz=v-b;
+  const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)));
+  best=Math.min(best,(x-a-t*dx)**2+(z-b-t*dz)**2)
+ }
+ return Math.sqrt(best)
+}
+for(const [id,,y,x] of C.locations.filter(([id])=>['station','cantt','airport','moh','madhuban'].includes(id))){
+ const px=(x-lon)*k,pz=(lat-y)*111320;
+ const d=nearestLine(px,pz,geo.roads.map(r=>r[3]));
+ console.log('Anchor',id,'road',d.toFixed(1),'m, track',nearestLine(px,pz,geo.rails).toFixed(1),'m');
+ assert.ok(Number.isFinite(d)&&Math.hypot(px,pz)<C.radius)
+}

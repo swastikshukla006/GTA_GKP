@@ -25,6 +25,14 @@ function fitBuilding(b,profile,road,h){
  let f=.94;for(;f>=.78;f-=.04){if([-1,0,1].every(u=>[-1,0,1].every(v=>inside(x+u*w*f/2*c+v*d*f/2*s,z-u*w*f/2*s+v*d*f/2*c,poly))))break}
  if(f<.78)return null;
  const id=profile.style==='retail'?'indian_market_shop_row':h>7?'indian_apartment_building':profile.r>.72?'indian_village_house':'indian_house';
+ // Imported examples have a fixed number of floors. Reject severe anisotropic
+ // stretch and let the original polygon facade handle unsuitable parcels.
+ const dims=window.GKPModels?.manifest?.['library_'+id+'_l1']?.size;
+ if(dims){
+  const scale=h/dims[1],targetX=dims[0]*scale,targetZ=dims[2]*scale;
+  if(w*f<targetX*.82||d*f<targetZ*.82||w*f>targetX*1.32||d*f>targetZ*1.32)return null;
+  return {id,x,z,yaw,w:Math.min(w*f,targetX*1.12),h,d:Math.min(d*f,targetZ*1.12)}
+ }
  return{id,x,z,yaw,w:w*f,h,d:d*f};
 }
 window.GKPLibraryScene={model,fitBuilding,variants};
