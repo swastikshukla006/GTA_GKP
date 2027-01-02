@@ -1,0 +1,53 @@
+Node v24.24.0
+npm test
+
+> gta-gorakhpur@13.1.0 test
+> node --test server/*.test.mjs
+
+✔ A* car routes exclude pedestrian-only paths and reverse one-way travel (64.137006ms)
+✔ JEEVA schedules, needs, virtual PIN/ATM, calls and reports persist with no double spending (50.891757ms)
+✔ offline neural fallback recognizes short local requests and rejects unseen text (59.823119ms)
+✔ camera and transit controls in WebGL compatibility harness (7622.427386ms)
+✔ camera and transit controls in CPU compatibility harness (4261.624291ms)
+Mapped infrastructure {"flyoverSegments":14,"underpassSegments":4,"validMarketSites":73}
+Patrol resolved
+airport 109 nodes, final gap 0.0003594893458694349
+station 45 nodes, final gap 34.38655817451329
+cantt 90 nodes, final gap 32.25229674115185
+Mapped legal route nodes 23
+✔ camera and transit controls in real mapped city compatibility harness (32673.323199ms)
+✔ 400 independent sectors with regional airport and reversible checksum migration (2.7679ms)
+✔ 10 cash sales, 10 cancels, replay, sold out, try-on, ledger reconciliation (124.291565ms)
+✔ bank posts only after both legs and rejects stale revisions across reloads (55.808935ms)
+✔ call, cancel, weather, witness report, route, exit, attend, resolve and restore (29.511981ms)
+✔ single booking, exact refund and gated return survive reload without recharging (14.427674ms)
+✔ driver sight corridor ignores other decks and rain lengthens stopping distance (16.308074ms)
+✔ braking, reversing, stationary steering, grip envelope and camera sweep (9.029721ms)
+✔ both source windings have outward normals and metre-storeys on road facade (41.668986ms)
+✔ real GLB recovers after a failed request, bounded retries and no duplicate loads (66.642991ms)
+✔ metre scale migration expands every geographic feature once and preserves source heights (4.336621ms)
+✔ legacy saves migrate correctly without double multiplying or accepting invalid positions (0.452093ms)
+✔ camera-relative diagonal speed is normalized and shortest rotation is smooth (0.706908ms)
+✔ train consist keeps all coaches on route and fixed separation through reversal (0.599035ms)
+✔ licensed geometric model fit respects footprint and excludes registered landmarks (1.0058ms)
+✔ mapped bridge and ramp elevations interpolate continuously (0.450611ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45234.918631
+Paired harness baseline
+Mapped infrastructure {"flyoverSegments":14,"underpassSegments":4,"validMarketSites":73}
+warmup {"frames":120,"cpuMs":61.91173333333334,"meanMs":47.908101924999904,"p95Ms":96.31726600000184}
+street {"frames":120,"cpuMs":38.882799999999996,"meanMs":36.66405172500014,"p95Ms":72.34066200000234}
+walk {"frames":90,"cpuMs":66.27898888888889,"meanMs":63.35963336666674,"p95Ms":128.26167499999428}
+hall {"frames":120,"cpuMs":7.613183333333334,"meanMs":5.067195225000432,"p95Ms":16.795144000003347}
+Paired harness candidate
+Mapped infrastructure {"flyoverSegments":14,"underpassSegments":4,"validMarketSites":73}
+warmup {"frames":120,"cpuMs":66.953125,"meanMs":40.162117966666756,"p95Ms":111.88361100000111}
+street {"frames":120,"cpuMs":29.747383333333335,"meanMs":25.730090916666814,"p95Ms":59.062685999997484}
+walk {"frames":90,"cpuMs":61.07241111111111,"meanMs":55.31223665555529,"p95Ms":116.48938400000043}
+hall {"frames":120,"cpuMs":6.545833333333333,"meanMs":4.925230100000287,"p95Ms":10.157445999997435}

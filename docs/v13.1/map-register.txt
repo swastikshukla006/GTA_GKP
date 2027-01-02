@@ -1,0 +1,69 @@
+GLBs checked 43 bytes 14143040
+Core road ways, cells with road vertices, building first corners, rail ways 2835 318 22761 118
+SW / NE 26.724974222687745 83.36494769591917 26.769889781437296 83.41524611758199
+moh city:193 Mohaddipur Chowk verified
+smartmoh city:173 SMART Bazaar Mohaddipur verified (public store locator)
+university city:146 DDU Gorakhpur University verified
+golghar city:122 Golghar verified
+civil city:203 Civil Lines verified
+kacheri city:181 Kacheri Chowk verified
+shastri city:201 Shastri Chowk verified
+betiyahata city:221 Betiyahata verified
+rustam city:301 Rustampur verified
+fal region:-1,15 Fal Mandi verified
+maheva region:-1,16 Maheva Mandi verified
+transport region:-3,15 Transport Nagar verified
+station city:086 Gorakhpur Junction verified
+asuran city:005 Asuran Chowk verified
+khajanchi region:9,-12 Khajanchi Chowk verified
+bargadwa region:-5,-16 Bargadwa verified
+brd region:14,-20 BRD Medical College verified
+aiims region:22,11 AIIMS Gorakhpur verified
+cantt region:21,8 Gorakhpur Cantt verified
+airport region:33,10 Airport Road · simulated transfer approx
+nauka city:392 Nauka Vihar verified
+zoo region:17,22 Gorakhpur Zoo verified
+tara city:369 Taramandal Planetarium verified
+gita region:-5,9 Gita Press verified
+subhas city:228 Subhas Chandra Bose Chowk verified
+gorakhnath region:-3,-2 Gorakhnath Mandir approx
+kauwa city:110 Kauwa Bagh Colony approx
+railcol city:069 Railway Colony approx
+madhuban city:092 Madhuban Park approx
+railmu city:150 Rail Museum approx
+modi city:172 Syed Modi Railway Stadium OSM way 204122929
+cassia region:7,-2 Cassia restaurant public listing; simulated interior
+geetavatika region:9,-1 Geeta Vatika approximate public area
+padley city:267 Padleyganj approx
+daudpur city:283 Daudpur approx
+ambedkar city:369 Ambedkar Park approx
+shahpur region:7,-4 Shahpur approx
+basharat region:3,-9 Basharatpur approx
+rapti region:8,-12 Rapti Nagar approx
+rajendra region:-7,-4 Rajendra Nagar approx
+suraj region:-10,4 Surajkund Colony approx
+dharam city:083 Dharamshala Bazar approx
+buxi region:-2,7 Buxipur approx
+bichhiya city:056 Bichhiya approx
+nanda region:23,4 Nanda Nagar approx
+kuda city:199 Kudaghat approx
+jungle region:20,-8 Jungle Tinkonia approx
+kushmi region:38,9 Kushmi Forest approx
+khorabar region:28,24 Khorabar approx
+budh region:4,21 Budh Vihar approx
+sahara region:7,23 Sahara Estate approx
+azad city:324 Azad Nagar approx
+domingarh region:-13,5 Domingarh approx
+fertilizer region:0,-17 Fertilizer Colony approx
+siktaur region:26,31 Siktaur approx
+ramgarh city:212 Ramgarh Tal north shore approx
+orion city:195 Orion Mall approx
+citymall city:143 City Mall approx
+busstand city:126 Gorakhpur Bus Station verified
+balvihar city:142 Indira Bal Vihar approx
+nerschool city:069 N. E. Railway Senior Secondary School approx
+Anchor moh road 2.5 m, track 662.7 m
+Anchor station road 33.4 m, track 6.5 m
+Anchor cantt road 18.9 m, track 10.3 m
+Anchor airport road 0.0 m, track 887.3 m
+Anchor madhuban road 42.6 m, track 446.5 m
